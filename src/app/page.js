@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { evaluateGuess, getKeyStates } from "./words.mjs";
 
 const STORAGE_KEY = "little-word-club-results-v1";
@@ -39,11 +39,8 @@ export default function Home() {
   const [storageError, setStorageError] = useState(false);
   const [wordStatus, setWordStatus] = useState("loading");
   const [gameNumber, setGameNumber] = useState(0);
-  const [checking, setChecking] = useState(false);
   const [invalidGuess, setInvalidGuess] = useState(false);
-  const validationRequest = useRef(null);
-
-  useEffect(() => () => validationRequest.current?.abort(), []);
+  const [wordLists, setWordLists] = useState(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -62,12 +59,17 @@ export default function Home() {
     const controller = new AbortController();
     async function loadWord() {
       try {
-        const response = await fetch("/api/word", { cache: "no-store", signal: controller.signal });
-        if (!response.ok) throw new Error("Word request failed");
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH}/words.json`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Word list request failed");
         const data = await response.json();
-        if (typeof data.word !== "string" || !/^[A-Z]{5}$/.test(data.word)) throw new Error("Invalid word response");
+        if (!Array.isArray(data.answers) || !data.answers.length || !data.answers.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word)) ||
+            !Array.isArray(data.words) || !data.words.length || !data.words.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word))) {
+          throw new Error("Invalid word list");
+        }
+        const lists = { answers: data.answers, words: new Set(data.words) };
         if (!controller.signal.aborted) {
-          setAnswer(data.word);
+          setWordLists(lists);
+          setAnswer(lists.answers[Math.floor(Math.random() * lists.answers.length)]);
           setWordStatus("ready");
         }
       } catch {
@@ -89,8 +91,8 @@ export default function Home() {
     streak++;
   }
 
-  const handleKey = useCallback(async (key) => {
-    if (!answer || finished || validationRequest.current) return;
+  const handleKey = useCallback((key) => {
+    if (!answer || finished || !wordLists) return;
     if (key === "BACKSPACE") {
       setCurrent((value) => invalidGuess ? "" : value.slice(0, -1));
       setInvalidGuess(false);
@@ -102,29 +104,10 @@ export default function Home() {
         setMessage("A little more to go — enter 5 letters.");
         return;
       }
-      const controller = new AbortController();
-      validationRequest.current = controller;
-      setChecking(true);
-      setMessage("");
-      try {
-        const response = await fetch(`/api/validate?word=${encodeURIComponent(current)}`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Word validation failed");
-        const data = await response.json();
-        if (typeof data.valid !== "boolean") throw new Error("Invalid validation response");
-        if (controller.signal.aborted) return;
-        if (!data.valid) {
-          setInvalidGuess(true);
-          setMessage("That word wasn't found. Try another.");
-          return;
-        }
-      } catch {
-        if (!controller.signal.aborted) setMessage("Couldn't check that word. Press enter to try again.");
+      if (!wordLists.words.has(current)) {
+        setInvalidGuess(true);
+        setMessage("That word wasn't found. Try another.");
         return;
-      } finally {
-        if (!controller.signal.aborted) {
-          validationRequest.current = null;
-          setChecking(false);
-        }
       }
       const nextGuesses = [...guesses, current];
       setGuesses(nextGuesses);
@@ -154,7 +137,7 @@ export default function Home() {
       setCurrent((value) => value.length < 5 ? value + key : value);
       setMessage("");
     }
-  }, [answer, current, finished, guesses, invalidGuess, results]);
+  }, [answer, current, finished, guesses, invalidGuess, results, wordLists]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -171,13 +154,17 @@ export default function Home() {
   }, [handleKey]);
 
   function newGame() {
-    setAnswer("");
     setGuesses([]);
     setCurrent("");
     setMessage("");
     setInvalidGuess(false);
-    setWordStatus("loading");
-    setGameNumber((number) => number + 1);
+    if (wordLists) {
+      setAnswer(wordLists.answers[Math.floor(Math.random() * wordLists.answers.length)]);
+    } else {
+      setAnswer("");
+      setWordStatus("loading");
+      setGameNumber((number) => number + 1);
+    }
   }
 
   return (
@@ -216,7 +203,7 @@ export default function Home() {
               })}
             </div>
             <div className={`flex min-h-[51px] items-center justify-center gap-3 text-center text-[11px] ${finished ? "text-[#263d32]" : "text-[#a4afa4]"}`} aria-live="polite">
-              {wordStatus === "loading" ? "Finding a word from Datamuse..." : wordStatus === "error" ? <><strong>Couldn&apos;t load a word from Datamuse.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : checking ? "Checking your word..." : message || "Type a word and press enter"}
+              {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
             </div>
             <div className="grid gap-[6px] pb-6" aria-label="On-screen keyboard">
               {KEYBOARD.map((row, index) => <div className="flex justify-center gap-[5px] max-[380px]:gap-[3px]" key={row}>

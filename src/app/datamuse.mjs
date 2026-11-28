@@ -1,10 +1,11 @@
-const DATAMUSE_URL = "https://api.datamuse.com/words?sp=%3F%3F%3F%3F%3F&max=1000&md=f";
+const API_URL = "https://api.datamuse.com/words";
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+const MAX_RESULTS = 1000;
 
-async function fetchDatamuse(url, fetchWords) {
-  const response = await fetchWords(url, {
-    next: { revalidate: 86400 },
-    signal: AbortSignal.timeout(10000),
-  });
+async function fetchDatamuse(params, fetchWords) {
+  const url = new URL(API_URL);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  const response = await fetchWords(url.toString(), { signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error(`Datamuse returned HTTP ${response.status}`);
   const data = await response.json();
   if (!Array.isArray(data) || !data.every((entry) => typeof entry?.word === "string")) {
@@ -13,23 +14,32 @@ async function fetchDatamuse(url, fetchWords) {
   return data;
 }
 
-export async function isWord(word, fetchWords = fetch) {
-  if (!/^[a-z]{5}$/i.test(word)) throw new Error("Expected a five-letter word");
-  const url = new URL("https://api.datamuse.com/words");
-  url.searchParams.set("sp", word.toLowerCase());
-  url.searchParams.set("max", "1000");
-  const data = await fetchDatamuse(url.toString(), fetchWords);
-  return data.some((entry) => entry.word.toLowerCase() === word.toLowerCase());
-}
-
-export async function fetchAnswer(fetchWords = fetch, random = Math.random) {
-  const data = await fetchDatamuse(DATAMUSE_URL, fetchWords);
-  const words = [...new Set(data.flatMap((entry) => {
-    if (typeof entry?.word !== "string" || !/^[a-z]{5}$/i.test(entry.word) || !Array.isArray(entry.tags)) return [];
+export async function fetchWordLists(fetchWords = fetch) {
+  const answersResponse = await fetchDatamuse({ sp: "?????", max: String(MAX_RESULTS), md: "f" }, fetchWords);
+  const answers = new Set(answersResponse.flatMap((entry) => {
+    if (!/^[a-z]{5}$/i.test(entry.word) || !Array.isArray(entry.tags)) return [];
     const frequency = entry.tags.find((tag) => typeof tag === "string" && tag.startsWith("f:"));
     if (!frequency || !Number.isFinite(Number(frequency.slice(2))) || Number(frequency.slice(2)) < 5) return [];
     return [entry.word.toUpperCase()];
-  }))];
-  if (!words.length) throw new Error("Datamuse returned no suitable words");
-  return words[Math.floor(random() * words.length)];
+  }));
+  if (!answers.size) throw new Error("Datamuse returned no suitable answers");
+
+  const words = new Set(answers);
+  const pending = [...LETTERS];
+  async function worker() {
+    while (pending.length) {
+      const prefix = pending.pop();
+      const entries = await fetchDatamuse({ sp: prefix + "?".repeat(5 - prefix.length), max: String(MAX_RESULTS) }, fetchWords);
+      if (entries.length >= MAX_RESULTS) {
+        if (prefix.length === 5) throw new Error(`Datamuse results were truncated for ${prefix}`);
+        for (const letter of LETTERS) pending.push(prefix + letter);
+      } else {
+        for (const entry of entries) {
+          if (/^[a-z]{5}$/i.test(entry.word) && entry.word.toLowerCase().startsWith(prefix)) words.add(entry.word.toUpperCase());
+        }
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, () => worker()));
+  return { answers: [...answers].sort(), words: [...words].sort() };
 }

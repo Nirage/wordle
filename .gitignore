@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+/public/words.json
+/public/words.json.tmp
 
 # production
 /build

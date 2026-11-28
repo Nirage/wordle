@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run generate:words",
     "dev": "next dev",
+    "prebuild": "npm run generate:words",
     "build": "next build",
-    "start": "next start",
+    "generate:words": "node scripts/generate-words.mjs",
     "lint": "eslint"
   },
   "dependencies": {
