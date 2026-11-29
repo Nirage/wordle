@@ -13,7 +13,7 @@ const STATE_STYLES = {
   absent: "border-[#aeb8ac] bg-[#aeb8ac] text-white",
 };
 const FOCUS_STYLES = "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#d2925f]";
-const KEY_STYLES = `flex h-[39px] max-w-[37px] flex-1 cursor-pointer items-center justify-center rounded-[4px] text-[10px] font-bold motion-safe:transition-[background-color,color,filter,transform] motion-safe:duration-200 hover:brightness-95 active:scale-95 max-[380px]:h-[35px] ${FOCUS_STYLES}`;
+const KEY_STYLES = `flex h-[43px] cursor-pointer items-center justify-center rounded-[4px] font-bold motion-safe:transition-[background-color,color,filter,transform] motion-safe:duration-200 hover:brightness-95 active:scale-95 max-[380px]:h-[39px] ${FOCUS_STYLES}`;
 const SIDE_TITLE_STYLES = "mb-[15px] flex items-start gap-2 font-[Georgia,serif] text-[28px] leading-[1.1] tracking-[-1.2px] min-[641px]:text-[31px]";
 const SIDE_COPY_STYLES = "max-w-[210px] text-[12px] leading-[1.8] text-[#89968b]";
 const RULE_TILE_STYLES = "grid size-[37px] place-items-center rounded-[5px] font-[Georgia,serif] text-[18px]";
@@ -219,8 +219,9 @@ export default function Home() {
 
           <section className="order-0 w-full rounded-[12px] border border-[#e6eae1] bg-white px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
             <div className="flex items-center justify-between border-b border-[#edf0ea] pb-[18px] text-[8px] font-extrabold tracking-[1.1px] text-[#a7b3a5] max-[380px]:text-[7px] max-[380px]:tracking-[.5px]"><span><span className="mr-[5px] inline-block size-[6px] rounded-full bg-[#8dad8e]" /> THE WORD IS WAITING</span><span>✳ &nbsp; LET&apos;S PLAY</span></div>
-            <div className="flex items-end justify-between gap-2 pt-6 pb-5"><div><span className="text-[8px] font-extrabold tracking-[1.2px] text-[#a9b5aa]">YOUR MOMENT OF ZEN</span><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[#ddaa79]">.</span></h2></div><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span></div>
-            <form className="relative mx-auto w-full max-w-[300px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[280px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
+            <div className="flex items-end justify-between gap-2 pt-6 pb-5"><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[#ddaa79]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span></div>
+            <div className="-mx-2">
+            <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
               <input
                 ref={guessInput}
                 aria-label="Enter your five-letter guess"
@@ -254,14 +255,15 @@ export default function Home() {
               })}
               </div>
             </form>
+            </div>
             <div className={`flex min-h-[51px] items-center justify-center gap-3 text-center text-[11px] ${finished ? "text-[#263d32]" : "text-[#a4afa4]"}`} aria-live="polite">
               {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
             </div>
-            <div className="grid gap-[6px] pb-6" aria-label="On-screen keyboard">
+            <div className="-mx-2 grid gap-[6px] pb-6 min-[641px]:-mx-[18px] min-[1001px]:pb-5" aria-label="On-screen keyboard">
               {KEYBOARD.map((row, index) => <div className="flex justify-center gap-[5px] max-[380px]:gap-[3px]" key={row}>
-                {index === 2 && <button className={`${KEY_STYLES} max-w-[51px] bg-[#eef2eb] text-[8px] text-[#687d6d]`} onClick={() => handleKey("ENTER")}>ENTER</button>}
-                {row.split("").map((letter) => <button className={`${KEY_STYLES} ${keyStates[letter] ? STATE_STYLES[keyStates[letter]] : "bg-[#eef2eb] text-[#687d6d]"}`} key={letter} onClick={() => handleKey(letter)} aria-label={`${letter}${keyStates[letter] ? `, ${keyStates[letter]}` : ""}`}>{letter}</button>)}
-                {index === 2 && <button className={`${KEY_STYLES} max-w-[51px] bg-[#eef2eb] text-[8px] text-[#687d6d]`} onClick={() => handleKey("BACKSPACE")} aria-label="Delete letter"><Icon name="delete" size={18} /></button>}
+                {index === 2 && <button className={`${KEY_STYLES} min-w-[38px] max-w-[56px] flex-[1.4] bg-[#eef2eb] text-[10px] text-[#687d6d]`} onClick={() => handleKey("ENTER")}>ENTER</button>}
+                {row.split("").map((letter) => <button className={`${KEY_STYLES} min-w-0 max-w-[42px] flex-1 text-[13px] ${keyStates[letter] ? STATE_STYLES[keyStates[letter]] : "bg-[#eef2eb] text-[#687d6d]"}`} key={letter} onClick={() => handleKey(letter)} aria-label={`${letter}${keyStates[letter] ? `, ${keyStates[letter]}` : ""}`}>{letter}</button>)}
+                {index === 2 && <button className={`${KEY_STYLES} min-w-[38px] max-w-[56px] flex-[1.4] bg-[#eef2eb] text-[#687d6d]`} onClick={() => handleKey("BACKSPACE")} aria-label="Delete letter"><Icon name="delete" size={20} /></button>}
               </div>)}
             </div>
             <div className="-mx-5 flex justify-between border-t border-[#edf0ea] px-5 py-[15px] text-[8px] font-extrabold tracking-[.9px] text-[#b0bcb0] max-[380px]:text-[7px] max-[380px]:tracking-[.5px] min-[641px]:-mx-[34px] min-[641px]:px-[34px]"><span>✳ &nbsp; A LITTLE CHALLENGE, JUST FOR YOU</span><span>NO. 001</span></div>
