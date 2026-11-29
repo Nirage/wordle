@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { evaluateGuess, getKeyStates } from "./words.mjs";
 import { getDailyWord } from "./daily-words.mjs";
+import { evaluateGuess, getKeyStates } from "./words.mjs";
 
 const STORAGE_KEY = "little-word-club-results-v1";
 const KEYBOARD = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
@@ -15,8 +15,7 @@ const STATE_STYLES = {
 const FOCUS_STYLES = "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#d2925f]";
 const KEY_STYLES = `flex h-[39px] max-w-[37px] flex-1 cursor-pointer items-center justify-center rounded-[4px] text-[10px] font-bold motion-safe:transition-[background-color,color,filter,transform] motion-safe:duration-200 hover:brightness-95 active:scale-95 max-[380px]:h-[35px] ${FOCUS_STYLES}`;
 const LABEL_STYLES = "text-[9px] font-extrabold tracking-[1.2px] text-[#899a8c]";
-const SIDE_HEADING_STYLES = "flex items-center justify-between border-b border-[#dfe5da] pb-[17px] text-[#96a79a]";
-const SIDE_TITLE_STYLES = "mt-[26px] mb-[15px] font-[Georgia,serif] text-[28px] leading-[1.1] tracking-[-1.2px] min-[641px]:text-[31px]";
+const SIDE_TITLE_STYLES = "mb-[15px] flex items-start justify-between gap-2 font-[Georgia,serif] text-[28px] leading-[1.1] tracking-[-1.2px] min-[641px]:text-[31px]";
 const SIDE_COPY_STYLES = "max-w-[210px] text-[12px] leading-[1.8] text-[#89968b]";
 const RULE_TILE_STYLES = "grid size-[37px] place-items-center rounded-[5px] font-[Georgia,serif] text-[18px]";
 const TABLE_CELL_STYLES = "border-t border-[#eef1eb] px-[22px] py-4 text-[12px] text-[#798a7c]";
@@ -200,8 +199,7 @@ export default function Home() {
 
         <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] px-[18px] min-[641px]:grid min-[641px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[641px]:px-[25px] min-[1001px]:max-w-[1250px] min-[1001px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1001px]:gap-[clamp(35px,5vw,75px)]">
           <aside className="order-1 w-full min-[641px]:order-none min-[641px]:pt-[37px]" id="how-to-play">
-            <div className={SIDE_HEADING_STYLES}><span className={LABEL_STYLES}>01 / THE LOWDOWN</span><Icon name="spark" size={19} /></div>
-            <h2 className={SIDE_TITLE_STYLES}>Small game.<br /><em className="text-[#74917a]">Big energy.</em></h2>
+            <h2 className={SIDE_TITLE_STYLES}><span>Small game.<br /><em className="text-[#74917a]">Big energy.</em></span><span className="shrink-0 text-[#96a79a]"><Icon name="spark" size="1em" /></span></h2>
             <p className={SIDE_COPY_STYLES}>Guess the five-letter word in six tries. Each guess gets you a little closer.</p>
             <div className="mt-[27px] grid grid-cols-3 gap-[10px] min-[641px]:grid-cols-1 min-[641px]:gap-[17px]">
               <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.correct}`}>A</span><div><strong className="block text-[11px]">Right on the money</strong><p className="mt-1 text-[10px] text-[#96a198]">Right letter, right spot.</p></div></div>
@@ -262,12 +260,11 @@ export default function Home() {
           </section>
 
           <aside className="order-2 grid w-full grid-cols-1 gap-x-[30px] min-[641px]:order-none min-[641px]:col-span-2 min-[641px]:grid-cols-2 min-[1001px]:col-span-1 min-[1001px]:block min-[1001px]:pt-[37px]">
-            <div className={`${SIDE_HEADING_STYLES} min-[641px]:col-span-2 min-[1001px]:col-auto`}><span className={LABEL_STYLES}>02 / YOUR PROGRESS</span><Icon name="chart" size={19} /></div>
-            <h2 className={SIDE_TITLE_STYLES}>Look at you<br /><em className="text-[#74917a]">go.</em></h2>
+            <h2 className={SIDE_TITLE_STYLES}><span className="text-[#74917a]">Look at you go.</span><span className="shrink-0 text-[#96a79a]"><Icon name="chart" size="1em" /></span></h2>
             <p className={SIDE_COPY_STYLES}>Every little game adds up. Here&apos;s how you&apos;re doing so far.</p>
             <div className="my-[27px] grid grid-cols-3 min-[1001px]:mt-[30px] min-[1001px]:mb-[25px] [&>div+div]:border-l [&>div+div]:border-[#e0e6dc] [&>div+div]:pl-[14px] max-[380px]:[&>div+div]:pl-2 [&_strong]:block [&_strong]:font-[Georgia,serif] [&_strong]:text-[30px] [&_strong]:font-normal [&_strong]:tracking-[-1px] [&_span]:mt-[7px] [&_span]:block [&_span]:text-[7px] [&_span]:font-extrabold [&_span]:tracking-[.6px] [&_span]:whitespace-nowrap [&_span]:text-[#a1aea2]"><div><strong>{results.length}</strong><span>GAMES PLAYED</span></div><div><strong>{winRate}<small className="text-[17px]">%</small></strong><span>WIN RATE</span></div><div><strong>{streak}</strong><span>WIN STREAK</span></div></div>
             <a className={`col-start-1 flex items-center justify-between border-t border-[#dfe5da] pt-[17px] text-[11px] font-bold text-[#57765e] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} href="#your-stats">See your game history <Icon name="arrow" size={18} /></a>
-            <section aria-label="Vocabulary word" className="mt-[25px] rounded-lg bg-[#e9eee2] px-[19px] py-5 min-[641px]:col-start-2 min-[641px]:row-start-2 min-[641px]:row-end-6 min-[1001px]:mt-[50px]">
+            <section aria-label="Vocabulary word" className="mt-[25px] rounded-lg bg-[#e9eee2] px-[19px] py-5 min-[641px]:col-start-2 min-[641px]:row-start-1 min-[641px]:row-end-5 min-[1001px]:mt-[50px]">
               <div className="flex items-center justify-between gap-2 text-[#78947c]"><span className="text-[9px] font-extrabold tracking-[1px]">WORD TO EXPLORE</span><Icon name="spark" size={18} /></div>
               {dailyWord ? <div aria-live="polite">
                 <h3 className="mt-3 font-[Georgia,serif] text-[23px] leading-tight text-[#3d6249] [overflow-wrap:anywhere]">{dailyWord.word}</h3>
