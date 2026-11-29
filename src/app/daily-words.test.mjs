@@ -18,10 +18,10 @@ test("completing a game advances the word and preserves the selection on reload"
   assert.notEqual(getDailyWord(date, 2).word, getDailyWord(date, 1).word);
 });
 
-test("the rotation has 365 distinct words with meanings and examples", () => {
+test("the rotation has 1,000 distinct words with meanings and examples", () => {
   const date = new Date("2026-11-29T12:00:00Z");
-  const words = Array.from({ length: 365 }, (_, games) => getDailyWord(date, games));
-  assert.equal(new Set(words.map(({ word }) => word.toLowerCase())).size, 365);
+  const words = Array.from({ length: 1_000 }, (_, games) => getDailyWord(date, games));
+  assert.equal(new Set(words.map(({ word }) => word.toLowerCase())).size, 1_000);
   assert.ok(words.every(({ word, meaning, example }) => word && meaning && example));
-  assert.deepEqual(getDailyWord(date, 365), words[0]);
+  assert.deepEqual(getDailyWord(date, 1_000), words[0]);
 });

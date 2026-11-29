@@ -9,9 +9,9 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries using your keyboard or the on-screen keys. On mobile, tap the squares to open your device's keyboard. Green means the letter is in the right spot, gold means it belongs elsewhere, and gray means it was not used in that position. Repeated letters are counted. Each five-letter guess is checked against a Datamuse word list generated at build time; unrecognized guesses turn muted red and do not use a turn. Delete clears the entire unrecognized guess. Datamuse's vocabulary is not a definitive dictionary and may include unusual words or omit valid ones. Each new game has a randomly selected answer rather than a shared daily puzzle.
 
-Completed games and statistics are saved to the current browser's local storage. Clearing browser data clears your history; history is not shared across devices.
+Completed games and statistics appear in the progress panel and are saved to the current browser's local storage. Clearing browser data clears your history; history is not shared across devices.
 
-The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 365 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 365 advances and is not the answer to the five-letter game.
+The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 1,000 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 1,000 advances and is not the answer to the five-letter game. At three completed games every day, the rotation takes about 250 days because it also advances once per day.
 
 ## Word API
 
