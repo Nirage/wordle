@@ -21,8 +21,8 @@ The vocabulary card teaches a separate word with a simple meaning and example. I
 
 1. Push the project to GitHub and select **Settings → Pages → Build and deployment → Source → GitHub Actions**.
 2. Push to `main` or run the **Deploy to GitHub Pages** workflow manually. The workflow builds a static export and deploys `out/`.
-3. Open the URL shown in the workflow's deployment step. Repository sites use `https://OWNER.github.io/REPOSITORY/`; user or organization sites named `OWNER.github.io` use the root URL.
+3. Open the URL shown in the workflow's deployment step. Repository sites use `https://OWNER.github.io/REPOSITORY/` by default; a configured custom domain such as `wordle.nirage.co.uk` uses the domain root.
 
-The workflow configures the correct base path from the repository name. Each deployment refreshes the word list; no server or API key is exposed in the browser. Results stay in the browser for that site and are not transferred from localhost.
+The workflow gets the base path from GitHub Pages when it builds. After changing the Pages custom domain, rerun the workflow to rebuild the app with the right asset paths. Each deployment refreshes the word list; no server or API key is exposed in the browser. Results stay in the browser for that site and are not transferred from localhost or another domain.
 
 Run `npm run lint`, `npm run build`, and `node --test src/app/*.test.mjs` to verify the app.
