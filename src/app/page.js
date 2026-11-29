@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { evaluateGuess, getKeyStates } from "./words.mjs";
+import { getDailyWord } from "./daily-words.mjs";
 
 const STORAGE_KEY = "little-word-club-results-v1";
 const KEYBOARD = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
@@ -41,7 +42,26 @@ export default function Home() {
   const [gameNumber, setGameNumber] = useState(0);
   const [invalidGuess, setInvalidGuess] = useState(false);
   const [wordLists, setWordLists] = useState(null);
+  const [dailyWord, setDailyWord] = useState(null);
   const guessInput = useRef(null);
+
+  useEffect(() => {
+    let timer;
+    function updateDailyWord() {
+      clearTimeout(timer);
+      const now = new Date();
+      setDailyWord(getDailyWord(now, results.length));
+      const nextDay = (Math.floor(now.getTime() / 86_400_000) + 1) * 86_400_000;
+      timer = setTimeout(updateDailyWord, nextDay - now.getTime());
+    }
+    const initialTimer = setTimeout(updateDailyWord, 0);
+    document.addEventListener("visibilitychange", updateDailyWord);
+    return () => {
+      clearTimeout(initialTimer);
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", updateDailyWord);
+    };
+  }, [results.length]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -241,13 +261,20 @@ export default function Home() {
             <div className="-mx-5 flex justify-between border-t border-[#edf0ea] px-5 py-[15px] text-[8px] font-extrabold tracking-[.9px] text-[#b0bcb0] max-[380px]:text-[7px] max-[380px]:tracking-[.5px] min-[641px]:-mx-[34px] min-[641px]:px-[34px]"><span>✳ &nbsp; A LITTLE CHALLENGE, JUST FOR YOU</span><span>NO. 001</span></div>
           </section>
 
-          <aside className="order-2 grid w-full grid-cols-2 gap-x-[30px] min-[641px]:order-none min-[641px]:col-span-2 min-[1001px]:col-span-1 min-[1001px]:block min-[1001px]:pt-[37px]">
-            <div className={`${SIDE_HEADING_STYLES} col-span-2 min-[1001px]:col-auto`}><span className={LABEL_STYLES}>02 / YOUR PROGRESS</span><Icon name="chart" size={19} /></div>
+          <aside className="order-2 grid w-full grid-cols-1 gap-x-[30px] min-[641px]:order-none min-[641px]:col-span-2 min-[641px]:grid-cols-2 min-[1001px]:col-span-1 min-[1001px]:block min-[1001px]:pt-[37px]">
+            <div className={`${SIDE_HEADING_STYLES} min-[641px]:col-span-2 min-[1001px]:col-auto`}><span className={LABEL_STYLES}>02 / YOUR PROGRESS</span><Icon name="chart" size={19} /></div>
             <h2 className={SIDE_TITLE_STYLES}>Look at you<br /><em className="text-[#74917a]">go.</em></h2>
             <p className={SIDE_COPY_STYLES}>Every little game adds up. Here&apos;s how you&apos;re doing so far.</p>
             <div className="my-[27px] grid grid-cols-3 min-[1001px]:mt-[30px] min-[1001px]:mb-[25px] [&>div+div]:border-l [&>div+div]:border-[#e0e6dc] [&>div+div]:pl-[14px] max-[380px]:[&>div+div]:pl-2 [&_strong]:block [&_strong]:font-[Georgia,serif] [&_strong]:text-[30px] [&_strong]:font-normal [&_strong]:tracking-[-1px] [&_span]:mt-[7px] [&_span]:block [&_span]:text-[7px] [&_span]:font-extrabold [&_span]:tracking-[.6px] [&_span]:whitespace-nowrap [&_span]:text-[#a1aea2]"><div><strong>{results.length}</strong><span>GAMES PLAYED</span></div><div><strong>{winRate}<small className="text-[17px]">%</small></strong><span>WIN RATE</span></div><div><strong>{streak}</strong><span>WIN STREAK</span></div></div>
             <a className={`col-start-1 flex items-center justify-between border-t border-[#dfe5da] pt-[17px] text-[11px] font-bold text-[#57765e] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} href="#your-stats">See your game history <Icon name="arrow" size={18} /></a>
-            <div className="relative col-start-2 row-start-2 row-end-6 mt-[25px] overflow-hidden rounded-lg bg-[#e9eee2] px-[19px] pt-4 pb-5 min-[1001px]:mt-[50px]"><span className="font-[Georgia,serif] text-[40px] leading-[.8] text-[#a0b59b]">“</span><p className="mt-[7px] mb-[15px] font-[Georgia,serif] text-[17px] leading-[1.35] italic text-[#6d8b72]">A little progress<br />is still progress.</p><small className="text-[8px] font-bold tracking-[1px] text-[#9bad9c]">YOUR DAILY REMINDER</small><span className="absolute right-[14px] bottom-[13px] text-[39px] text-[#c4d2be]">✳</span></div>
+            <section aria-label="Vocabulary word" className="mt-[25px] rounded-lg bg-[#e9eee2] px-[19px] py-5 min-[641px]:col-start-2 min-[641px]:row-start-2 min-[641px]:row-end-6 min-[1001px]:mt-[50px]">
+              <div className="flex items-center justify-between gap-2 text-[#78947c]"><span className="text-[9px] font-extrabold tracking-[1px]">WORD TO EXPLORE</span><Icon name="spark" size={18} /></div>
+              {dailyWord ? <div aria-live="polite">
+                <h3 className="mt-3 font-[Georgia,serif] text-[23px] leading-tight text-[#3d6249] [overflow-wrap:anywhere]">{dailyWord.word}</h3>
+                <p className="mt-2 text-[12px] leading-[1.5] text-[#536e59]">{dailyWord.meaning}</p>
+                <p className="mt-3 font-[Georgia,serif] text-[12px] leading-[1.5] italic text-[#6d8b72]">&ldquo;{dailyWord.example}&rdquo;</p>
+              </div> : <p className="mt-3 text-[12px] text-[#6d8b72]">Loading today&apos;s word...</p>}
+            </section>
           </aside>
         </div>
 

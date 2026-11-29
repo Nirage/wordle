@@ -11,6 +11,8 @@ Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries
 
 Completed games and statistics are saved to the current browser's local storage. Clearing browser data clears your history; history is not shared across devices.
 
+The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 365 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 365 advances and is not the answer to the five-letter game.
+
 ## Word API
 
 `npm run dev` and `npm run build` first generate a local snapshot of five-letter words from [Datamuse](https://www.datamuse.com/api/). Answers are selected from frequent alphabetic results but are not manually curated. Guesses are matched exactly against the generated list, not live API suggestions. The list is refreshed on each build; running the game does not contact Datamuse. The build requires network access and fails if the list cannot be generated. Datamuse says an API key will be required starting February 1, 2027; its authentication changes may require updating the generator.
