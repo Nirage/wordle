@@ -11,6 +11,8 @@ Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries
 
 Completed games and statistics appear in the progress panel and are saved to the current browser's local storage. Clearing browser data clears your history; history is not shared across devices.
 
+Use **Sign in** above the game to create an email/password account, sign in, reset a password, or sign out. Authentication uses Firebase; accounts do not yet back up or sync game history, and signing in or out does not change the results saved in this browser. Enable the Email/Password provider in Firebase Authentication and configure authorised domains for any email action links. Firebase Analytics is not enabled by the app.
+
 The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 1,000 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 1,000 advances and is not the answer to the five-letter game. At three completed games every day, the rotation takes about 250 days because it also advances once per day.
 
 ## Word API

@@ -1,0 +1,141 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import { app } from "../lib/firebase";
+
+const auth = getAuth(app);
+const inputStyles = "mt-1 w-full rounded-md border border-[#dce5d9] bg-white px-3 py-2 text-sm font-normal tracking-normal text-[#263d32] focus:outline-2 focus:outline-[#a8bbaa]";
+const buttonStyles = "cursor-pointer rounded-md bg-[#789a7d] px-3 py-2 text-sm font-bold tracking-normal text-white motion-safe:transition-colors hover:bg-[#64866d] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
+const linkStyles = "cursor-pointer text-left text-xs font-bold tracking-normal text-[#64866d] underline underline-offset-2 hover:text-[#263d32] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
+
+function errorMessage(error) {
+  switch (error.code) {
+    case "auth/invalid-email":
+      return "Please enter a valid email address.";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "Email or password not recognised. Please try again.";
+    case "auth/email-already-in-use":
+      return "That email is already in use. Try signing in instead.";
+    case "auth/weak-password":
+      return "That password is too weak. Please choose a stronger one.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Please wait a while and try again.";
+    case "auth/network-request-failed":
+      return "Could not connect. Check your internet connection and try again.";
+    default:
+      return "Something went wrong. Please try again.";
+  }
+}
+
+export default function Account() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => onAuthStateChanged(auth, (nextUser) => {
+    setUser(nextUser);
+    setLoading(false);
+  }, () => {
+    setError("Could not check your account. Please refresh the page.");
+    setLoading(false);
+  }), []);
+
+  function changeMode(nextMode) {
+    setMode(nextMode);
+    setPassword("");
+    setNotice("");
+    setError("");
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      if (mode === "reset") {
+        await sendPasswordResetEmail(auth, email.trim());
+        setNotice("If an account exists for that email, a password reset email has been sent.");
+      } else if (mode === "signup") {
+        await createUserWithEmailAndPassword(auth, email.trim(), password);
+        setPassword("");
+      } else {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+        setPassword("");
+      }
+    } catch (authError) {
+      if (mode === "reset" && authError.code === "auth/user-not-found") {
+        setNotice("If an account exists for that email, a password reset email has been sent.");
+      } else {
+        setError(errorMessage(authError));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSignOut() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await signOut(auth);
+      setEmail("");
+      setPassword("");
+      setMode("signin");
+    } catch (authError) {
+      setError(errorMessage(authError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="relative">
+      <summary className="cursor-pointer list-none text-[#64866d] hover:text-[#263d32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
+        {loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}
+      </summary>
+      <div className="absolute top-full right-0 z-10 mt-3 w-[min(280px,calc(100vw-76px))] rounded-lg border border-[#e6eae1] bg-white p-4 text-left text-[#263d32] shadow-[0_15px_40px_#344d3220]">
+        {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
+          <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">Your account</h3>
+          <p className="mt-2 break-all text-xs font-normal tracking-normal text-[#687d6d]">Signed in as {user.email}</p>
+          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Game history stays in this browser.</p>
+          <button type="button" className={`${buttonStyles} mt-4`} onClick={handleSignOut} disabled={busy}>Sign out</button>
+        </> : <>
+          <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}</h3>
+          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Game history stays in this browser.</p>
+          <form className="mt-4 grid gap-3" onSubmit={submit}>
+            <label className="text-xs font-bold tracking-normal">Email
+              <input className={inputStyles} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            {mode !== "reset" && <label className="text-xs font-bold tracking-normal">Password
+              <input className={inputStyles} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required value={password} onChange={(event) => setPassword(event.target.value)} />
+            </label>}
+            <button type="submit" className={buttonStyles} disabled={busy}>{busy ? "Please wait..." : mode === "signup" ? "Sign up" : mode === "reset" ? "Send reset email" : "Sign in"}</button>
+          </form>
+          <div className="mt-3 grid gap-2">
+            {mode !== "signin" && <button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("signin")}>Back to sign in</button>}
+            {mode === "signin" && <><button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("signup")}>Create an account</button><button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("reset")}>Forgot password?</button></>}
+          </div>
+        </>}
+        {error && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535]" role="alert">{error}</p>}
+        {notice && <p className="mt-3 text-xs font-normal tracking-normal text-[#57765e]" role="status">{notice}</p>}
+      </div>
+    </details>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Account from "./account";
 import { getDailyWord } from "./daily-words.mjs";
 import { evaluateGuess, getKeyStates } from "./words.mjs";
 
@@ -162,9 +163,9 @@ export default function Home() {
   useEffect(() => {
     function onKeyDown(event) {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
-      if (event.target === guessInput.current) return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
       const key = event.key.toUpperCase();
-      if (key === "ENTER" && event.target instanceof Element && event.target.closest("a, button")) return;
+      if (key === "ENTER" && event.target instanceof Element && event.target.closest("a, button, summary")) return;
       if (key === "ENTER" || key === "BACKSPACE" || /^[A-Z]$/.test(key)) {
         event.preventDefault();
         handleKey(key);
@@ -218,7 +219,7 @@ export default function Home() {
           </aside>
 
           <section className="order-0 w-full rounded-[12px] border border-[#e6eae1] bg-white px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
-            <div className="flex items-center justify-between border-b border-[#edf0ea] pb-[18px] text-[8px] font-extrabold tracking-[1.1px] text-[#a7b3a5] max-[380px]:text-[7px] max-[380px]:tracking-[.5px]"><span><span className="mr-[5px] inline-block size-[6px] rounded-full bg-[#8dad8e]" /> THE WORD IS WAITING</span><span>✳ &nbsp; LET&apos;S PLAY</span></div>
+            <div className="flex items-center justify-between border-b border-[#edf0ea] pb-[18px] text-[8px] font-extrabold tracking-[1.1px] text-[#a7b3a5] max-[380px]:text-[7px] max-[380px]:tracking-[.5px]"><span><span className="mr-[5px] inline-block size-[6px] rounded-full bg-[#8dad8e]" /> THE WORD IS WAITING</span><Account /></div>
             <div className="flex items-end justify-between gap-2 pt-6 pb-5"><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[#ddaa79]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span></div>
             <div className="-mx-2">
             <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
