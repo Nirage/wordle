@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { evaluateGuess, getKeyStates } from "./words.mjs";
 
 const STORAGE_KEY = "little-word-club-results-v1";
@@ -41,6 +41,7 @@ export default function Home() {
   const [gameNumber, setGameNumber] = useState(0);
   const [invalidGuess, setInvalidGuess] = useState(false);
   const [wordLists, setWordLists] = useState(null);
+  const guessInput = useRef(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -142,6 +143,7 @@ export default function Home() {
   useEffect(() => {
     function onKeyDown(event) {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      if (event.target === guessInput.current) return;
       const key = event.key.toUpperCase();
       if (key === "ENTER" && event.target instanceof Element && event.target.closest("a, button")) return;
       if (key === "ENTER" || key === "BACKSPACE" || /^[A-Z]$/.test(key)) {
@@ -192,7 +194,30 @@ export default function Home() {
           <section className="order-0 w-full rounded-[12px] border border-[#e6eae1] bg-white px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
             <div className="flex items-center justify-between border-b border-[#edf0ea] pb-[18px] text-[8px] font-extrabold tracking-[1.1px] text-[#a7b3a5] max-[380px]:text-[7px] max-[380px]:tracking-[.5px]"><span><span className="mr-[5px] inline-block size-[6px] rounded-full bg-[#8dad8e]" /> THE WORD IS WAITING</span><span>✳ &nbsp; LET&apos;S PLAY</span></div>
             <div className="flex items-end justify-between pt-6 pb-5"><div><span className="text-[8px] font-extrabold tracking-[1.2px] text-[#a9b5aa]">YOUR MOMENT OF ZEN</span><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[#ddaa79]">.</span></h2></div><span className="font-[Georgia,serif] text-[21px] text-[#69836e]">{Math.min(guesses.length + 1, 6)} <span className="text-[14px] text-[#c4cdc2]">/ 6</span></span></div>
-            <div className="mx-auto grid w-full max-w-[300px] gap-[6px]" role="grid" aria-label="Six guesses of five letters">
+            <form className="relative mx-auto w-full max-w-[300px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
+              <input
+                ref={guessInput}
+                aria-label="Enter your five-letter guess"
+                className="pointer-events-none absolute top-0 left-0 h-px w-px text-base opacity-0"
+                type="text"
+                inputMode="text"
+                enterKeyHint="go"
+                autoCapitalize="characters"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                disabled={!answer || finished}
+                value={current}
+                onChange={(event) => {
+                  const value = event.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5);
+                  if (value === current) return;
+                  setCurrent(invalidGuess && value.length < current.length ? "" : value);
+                  setInvalidGuess(false);
+                  setMessage("");
+                }}
+              />
+              <button type="submit" className="sr-only" tabIndex={-1}>Submit guess</button>
+              <div className="grid w-full gap-[6px]" role="grid" aria-label="Six guesses of five letters" onClick={() => guessInput.current?.focus()}>
               {Array.from({ length: MAX_GUESSES }, (_, row) => {
                 const submitted = guesses[row];
                 const letters = submitted || (row === guesses.length && !finished ? current : "");
@@ -201,7 +226,8 @@ export default function Home() {
                   {Array.from({ length: 5 }, (_, col) => <div role="gridcell" aria-label={`Guess ${row + 1}, letter ${col + 1}${letters[col] ? `: ${letters[col]}${states[col] ? `, ${states[col]}` : ""}` : ": empty"}`} className={`grid aspect-square place-items-center rounded-[5px] border font-[Georgia,serif] text-[25px] font-bold motion-safe:transition-colors motion-safe:duration-300 ${states[col] ? STATE_STYLES[states[col]] : letters[col] && invalidGuess && row === guesses.length ? "border-[#d7aaa5] bg-[#f8eeec] text-[#a66560]" : letters[col] ? "border-[#a8bbaa] bg-white text-[#263d32]" : "border-[#e7ece3] bg-[#f8faf6] text-[#263d32]"}`} key={col}>{letters[col] || ""}</div>)}
                 </div>;
               })}
-            </div>
+              </div>
+            </form>
             <div className={`flex min-h-[51px] items-center justify-center gap-3 text-center text-[11px] ${finished ? "text-[#263d32]" : "text-[#a4afa4]"}`} aria-live="polite">
               {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
             </div>
