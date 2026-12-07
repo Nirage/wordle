@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Account from "./account";
+import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
 import { evaluateGuess, getKeyStates } from "./words.mjs";
 
@@ -260,6 +261,7 @@ export default function Home() {
             <div className={`flex min-h-[51px] items-center justify-center gap-3 text-center text-[11px] ${finished ? "text-[#263d32]" : "text-[#a4afa4]"}`} aria-live="polite">
               {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
             </div>
+            {finished && <AnswerMeaning key={answer} word={answer} />}
             <div className="-mx-2 grid gap-[6px] pb-6 min-[641px]:-mx-[18px] min-[1001px]:pb-5" aria-label="On-screen keyboard">
               {KEYBOARD.map((row, index) => <div className="flex justify-center gap-[5px] max-[380px]:gap-[3px]" key={row}>
                 {index === 2 && <button className={`${KEY_STYLES} min-w-[38px] max-w-[56px] flex-[1.4] bg-[#eef2eb] text-[10px] text-[#687d6d]`} onClick={() => handleKey("ENTER")}>ENTER</button>}
