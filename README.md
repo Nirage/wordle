@@ -11,9 +11,9 @@ Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries
 
 After a game, the app looks up the answer's definitions and parts of speech from the [Free Dictionary API](https://dictionaryapi.dev/), with source and licence links shown alongside them. The lookup sends the answer to that service; definitions may be unavailable or unsuitable for children.
 
-Completed games and statistics appear in the progress panel and are saved to the current browser's local storage. Clearing browser data clears your history; history is not shared across devices.
+Completed games and statistics appear in the progress panel. When signed out, results are saved in the current browser. Signed-in results are cached per account and synced to Cloudflare D1 across devices. The first account to sign in on a browser automatically imports the existing local history; that local copy is retained. Results created while signed out after the initial import stay local. Clearing browser data removes local and unsynced results.
 
-Use **Sign in** above the game to create an email/password account, sign in, reset a password, or sign out. Authentication uses Firebase; accounts do not yet back up or sync game history, and signing in or out does not change the results saved in this browser. Enable the Email/Password provider in Firebase Authentication and configure authorised domains for any email action links. Firebase Analytics is not enabled by the app.
+Use **Sign in** above the game to create an email/password account, sign in, reset a password, or sign out. Authentication uses Firebase; email verification is not currently required. Enable the Email/Password provider in Firebase Authentication and configure authorised domains for any email action links. Firebase Analytics is not enabled by the app. If sync fails, the app retains pending results locally and offers a retry; do not clear browser data until they are synced.
 
 The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 1,000 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 1,000 advances and is not the answer to the five-letter game. At three completed games every day, the rotation takes about 250 days because it also advances once per day.
 
@@ -27,6 +27,17 @@ The vocabulary card teaches a separate word with a simple meaning and example. I
 2. Push to `main` or run the **Deploy to GitHub Pages** workflow manually. The workflow builds a static export and deploys `out/`.
 3. Open the URL shown in the workflow's deployment step. Repository sites use `https://OWNER.github.io/REPOSITORY/` by default; a configured custom domain such as `wordle.nirage.co.uk` uses the domain root.
 
-The workflow gets the base path from GitHub Pages when it builds. After changing the Pages custom domain, rerun the workflow to rebuild the app with the right asset paths. Each deployment refreshes the word list; no app server is needed to serve it. Results stay in the browser for that site and are not transferred from localhost or another domain.
+The workflow gets the base path from GitHub Pages when it builds. After changing the Pages custom domain, rerun the workflow to rebuild the app with the right asset paths. Each deployment refreshes the word list; no app server is needed to serve it. Browser-only results are not transferred from localhost or another domain.
 
-Run `npm run lint`, `npm run build`, and `node --test src/app/*.test.mjs` to verify the app.
+## Cloudflare results service
+
+The site remains on GitHub Pages. Before deploying the updated frontend:
+
+1. In Cloudflare, open the D1 database bound to `wordle-api`, select **Console**, and run the SQL in `worker/schema.sql`.
+2. Open **Workers & Pages → wordle-api → Edit code**, replace the starter code with `worker/index.js`, and deploy. Keep the existing D1 binding named `DB`.
+3. Confirm the Worker URL in `src/app/use-results.js` matches the deployed Worker. The Worker allows requests from `https://wordle.nirage.co.uk` and `http://localhost:3000`; update the allowed origins if the site moves.
+4. Deploy the frontend through GitHub Pages, then sign in and test saving and retrieving a game on another device.
+
+The Worker sends each Firebase ID token to Firebase's account lookup endpoint over HTTPS and checks the project and user claims before accessing that user's rows. D1 is accessible only through its Worker binding; the browser never connects directly to the database. Results are client-reported and are not cheat-proof.
+
+Run `npm run lint`, `npm run build`, and `node --test src/app/*.test.mjs worker/*.test.mjs` to verify the app.

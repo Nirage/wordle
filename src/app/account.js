@@ -114,11 +114,11 @@ export default function Account() {
         {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
           <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">Your account</h3>
           <p className="mt-2 break-all text-xs font-normal tracking-normal text-[#687d6d]">Signed in as {user.email}</p>
-          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Game history stays in this browser.</p>
+          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Your game history syncs when you&apos;re signed in.</p>
           <button type="button" className={`${buttonStyles} mt-4`} onClick={handleSignOut} disabled={busy}>Sign out</button>
         </> : <>
           <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}</h3>
-          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Game history stays in this browser.</p>
+          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Sign in to sync your game history.</p>
           <form className="mt-4 grid gap-3" onSubmit={submit}>
             <label className="text-xs font-bold tracking-normal">Email
               <input className={inputStyles} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />

@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Account from "./account";
 import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
+import useResults from "./use-results";
 import { evaluateGuess, getKeyStates } from "./words.mjs";
 
-const STORAGE_KEY = "little-word-club-results-v1";
 const KEYBOARD = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 const MAX_GUESSES = 6;
 const STATE_STYLES = {
@@ -35,9 +35,8 @@ export default function Home() {
   const [answer, setAnswer] = useState("");
   const [guesses, setGuesses] = useState([]);
   const [current, setCurrent] = useState("");
-  const [results, setResults] = useState([]);
+  const { results, addResult, storageError, syncStatus, retrySync, authReady, signedIn } = useResults();
   const [message, setMessage] = useState("");
-  const [storageError, setStorageError] = useState(false);
   const [wordStatus, setWordStatus] = useState("loading");
   const [gameNumber, setGameNumber] = useState(0);
   const [invalidGuess, setInvalidGuess] = useState(false);
@@ -62,19 +61,6 @@ export default function Home() {
       document.removeEventListener("visibilitychange", updateDailyWord);
     };
   }, [results.length]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        if (!Array.isArray(saved)) throw new Error("Invalid saved results");
-        setResults(saved);
-      } catch {
-        setStorageError(true);
-      }
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -114,7 +100,7 @@ export default function Home() {
   }
 
   const handleKey = useCallback((key) => {
-    if (!answer || finished || !wordLists) return;
+    if (!answer || finished || !wordLists || !authReady) return;
     if (key === "BACKSPACE") {
       setCurrent((value) => invalidGuess ? "" : value.slice(0, -1));
       setInvalidGuess(false);
@@ -144,13 +130,7 @@ export default function Home() {
           won: current === answer,
           attempts: nextGuesses.length,
         };
-        const updated = [result, ...results];
-        setResults(updated);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-        } catch {
-          setStorageError(true);
-        }
+        addResult(result);
       }
       return;
     }
@@ -159,7 +139,7 @@ export default function Home() {
       setCurrent((value) => value.length < 5 ? value + key : value);
       setMessage("");
     }
-  }, [answer, current, finished, guesses, invalidGuess, results, wordLists]);
+  }, [answer, current, finished, guesses, invalidGuess, wordLists, authReady, addResult]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -235,7 +215,7 @@ export default function Home() {
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
-                disabled={!answer || finished}
+                disabled={!answer || finished || !authReady}
                 value={current}
                 onChange={(event) => {
                   const value = event.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5);
@@ -278,7 +258,9 @@ export default function Home() {
             <div className="my-[27px] grid grid-cols-3 min-[1001px]:mt-[30px] min-[1001px]:mb-[25px] [&>div+div]:border-l [&>div+div]:border-[#e0e6dc] [&>div+div]:pl-[14px] max-[380px]:[&>div+div]:pl-2 [&_strong]:block [&_strong]:font-[Georgia,serif] [&_strong]:text-[30px] [&_strong]:font-normal [&_strong]:tracking-[-1px] [&_span]:mt-[7px] [&_span]:block [&_span]:text-[7px] [&_span]:font-extrabold [&_span]:tracking-[.6px] [&_span]:whitespace-nowrap [&_span]:text-[#a1aea2]"><div><strong>{results.length}</strong><span>GAMES PLAYED</span></div><div><strong>{winRate}<small className="text-[17px]">%</small></strong><span>WIN RATE</span></div><div><strong>{streak}</strong><span>WIN STREAK</span></div></div>
             <section id="your-stats" aria-labelledby="history-heading" className="border-t border-[#dfe5da] pt-[17px]">
               <h3 id="history-heading" className="mb-3 text-[11px] font-bold text-[#57765e]">Your game history</h3>
-              {storageError && <p className="mb-3 text-[12px] text-[#9b5535]" role="alert">Your browser storage is unavailable or unreadable. Results may not be saved.</p>}
+              {storageError && <p className="mb-3 text-[12px] text-[#9b5535]" role="alert">{syncStatus === "storage-error" ? "Your browser history could not be loaded. Restore browser storage and refresh to play." : "Your browser storage is unavailable. Results may not be saved on this device."}</p>}
+              {syncStatus === "auth-error" && <p className="mb-3 text-[12px] text-[#9b5535]" role="alert">Couldn&apos;t check your account. Refresh the page to try again.</p>}
+              {syncStatus === "error" && <p className="mb-3 text-[12px] text-[#9b5535]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
               <div className={`max-h-80 overflow-auto rounded-[9px] border border-[#e6eae1] bg-white ${FOCUS_STYLES}`} tabIndex={0} role="region" aria-label="Scrollable game history">
                 <table className="w-full border-collapse text-left">
                   <thead><tr className="bg-[#fcfdfb] text-[8px] tracking-[.6px] text-[#a2afa3] [&>th]:px-3 [&>th]:py-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
@@ -290,7 +272,7 @@ export default function Home() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-[15px] text-[8px] font-extrabold tracking-[.5px] text-[#a5b1a4]">✳ &nbsp; Your results are saved in this browser, just for you.</p>
+              <p className="mt-[15px] text-[8px] font-extrabold tracking-[.5px] text-[#a5b1a4]" aria-live="polite">✳ &nbsp; {signedIn ? syncStatus === "syncing" ? "Syncing your results..." : syncStatus === "synced" ? "Your results are synced to your account." : "Your results are saved on this device until synced." : "Your results are saved in this browser."}</p>
             </section>
           </aside>
         </div>
