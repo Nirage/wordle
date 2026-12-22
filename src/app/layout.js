@@ -7,8 +7,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="motion-safe:scroll-smooth">
-      <body className="bg-[#f7f6ef] font-[Arial,Helvetica,sans-serif] text-[#263d32] antialiased">{children}</body>
+    <html lang="en" className="motion-safe:scroll-smooth data-[theme=dark]:[color-scheme:dark]">
+      <body className="bg-[#f7f6ef] font-[Arial,Helvetica,sans-serif] text-[#263d32] antialiased [[data-theme=dark]_&]:bg-[#202124] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:bg-transparent [[data-theme=rainbow]_&]:bg-[linear-gradient(135deg,#fff1ed,#fff8df_35%,#e8f7ef_70%,#eeeaff)] [[data-theme=rainbow]_&]:bg-fixed">{children}</body>
     </html>
   );
 }

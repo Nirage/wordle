@@ -9,6 +9,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries using your keyboard or the on-screen keys. On mobile, tap the squares to open your device's keyboard. Green means the letter is in the right spot, gold means it belongs elsewhere, and gray means it was not used in that position. Repeated letters are counted. Each five-letter guess is checked against a Datamuse word list generated at build time; unrecognized guesses turn muted red and do not use a turn. Delete clears the entire unrecognized guess. Datamuse's vocabulary is not a definitive dictionary and may include unusual words or omit valid ones. Each new game has a randomly selected answer rather than a shared daily puzzle.
 
+Use the **Style** toggle above the game to choose White, Dark gray, or Rainbow. Your choice is saved in this browser when storage is available.
+
 After a game, the app looks up the answer's definitions and parts of speech from the [Free Dictionary API](https://dictionaryapi.dev/), with source and licence links shown alongside them. The lookup sends the answer to that service; definitions may be unavailable or unsuitable for children.
 
 Completed games and statistics appear in the progress panel. When signed out, results are saved in the current browser. Signed-in results are cached per account and synced to Cloudflare D1 across devices. The first account to sign in on a browser automatically imports the existing local history; that local copy is retained. Results created while signed out after the initial import stay local. Clearing browser data removes local and unsynced results.

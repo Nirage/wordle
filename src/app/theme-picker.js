@@ -1,0 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const STORAGE_KEY = "little-word-club-theme";
+const THEMES = ["white", "dark", "rainbow"];
+
+export default function ThemePicker() {
+  const [theme, setTheme] = useState("white");
+  const [storageError, setStorageError] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEY);
+        if (THEMES.includes(savedTheme)) {
+          setTheme(savedTheme);
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch {
+        setStorageError(true);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  function changeTheme(event) {
+    const nextTheme = event.target.value;
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      localStorage.setItem(STORAGE_KEY, nextTheme);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-start justify-start gap-1 text-[12px] font-bold tracking-normal text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">
+      <span className="pt-3">Style</span>
+      <div className="relative grid grid-cols-[repeat(3,48px)] before:absolute before:top-1 before:right-[7px] before:left-[7px] before:h-[34px] before:rounded-full before:border before:border-[#dce5d9] before:bg-[#e9eee7] before:content-[''] [[data-theme=dark]_&]:before:border-[#69716d] [[data-theme=dark]_&]:before:bg-[#414449] [[data-theme=rainbow]_&]:before:border-[#d6c3e4] [[data-theme=rainbow]_&]:before:bg-[#f1e8f4]" role="radiogroup" aria-label="Style">
+        <span className={`pointer-events-none absolute top-1 left-[7px] z-[3] size-[34px] rounded-full border-2 shadow-[0_2px_6px_#344d3233] motion-safe:transition-[translate,background-color,border-color] motion-safe:duration-300 motion-safe:ease-[ease] after:absolute after:inset-0 after:rounded-full after:bg-[linear-gradient(135deg,#f8a9b5,#ffe49a,#a4dfc8,#b8b2f3)] after:content-[''] motion-safe:after:transition-opacity motion-safe:after:duration-300 motion-safe:after:ease-[ease] ${theme === "dark" ? "translate-x-[48px] border-[#727a76] bg-[#303236] after:opacity-0" : theme === "rainbow" ? "translate-x-[96px] border-[#b6a4c4] bg-white after:opacity-100" : "border-[#aebcaf] bg-white after:opacity-0"}`} aria-hidden="true" />
+        {[
+          ["white", "White", "border-[#aebcaf] bg-white"],
+          ["dark", "Dark gray", "border-[#727a76] bg-[#303236]"],
+          ["rainbow", "Rainbow", "border-[#b6a4c4] bg-[linear-gradient(135deg,#f8a9b5,#ffe49a,#a4dfc8,#b8b2f3)]"],
+        ].map(([value, label, swatch]) => (
+          <label className="relative grid cursor-pointer grid-rows-[42px_auto] justify-items-center text-[9px] whitespace-nowrap" key={value}>
+            <input className="peer absolute size-px opacity-0" type="radio" name="theme" value={value} checked={theme === value} onChange={changeTheme} />
+            <span className={`pointer-events-none z-[2] size-[34px] self-center rounded-full border-2 ${swatch} peer-checked:opacity-0 peer-focus-visible:opacity-100 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#d2925f]`} aria-hidden="true" />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+      {storageError && <p className="basis-full text-left text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="status">Your style may not be saved on this device.</p>}
+    </div>
+  );
+}

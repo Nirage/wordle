@@ -12,9 +12,9 @@ import {
 import { app } from "../lib/firebase";
 
 const auth = getAuth(app);
-const inputStyles = "mt-1 w-full rounded-md border border-[#dce5d9] bg-white px-3 py-2 text-sm font-normal tracking-normal text-[#263d32] focus:outline-2 focus:outline-[#a8bbaa]";
+const inputStyles = "mt-1 w-full rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] px-3 py-2 text-sm font-normal tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] focus:outline-2 focus:outline-[#a8bbaa]";
 const buttonStyles = "cursor-pointer rounded-md bg-[#789a7d] px-3 py-2 text-sm font-bold tracking-normal text-white motion-safe:transition-colors hover:bg-[#64866d] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
-const linkStyles = "cursor-pointer text-left text-xs font-bold tracking-normal text-[#64866d] underline underline-offset-2 hover:text-[#263d32] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
+const linkStyles = "cursor-pointer text-left text-xs font-bold tracking-normal text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] underline underline-offset-2 hover:text-[#263d32] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
 
 function errorMessage(error) {
   switch (error.code) {
@@ -107,18 +107,18 @@ export default function Account() {
 
   return (
     <details className="relative">
-      <summary className="cursor-pointer list-none text-[#64866d] hover:text-[#263d32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
+      <summary className="cursor-pointer list-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] hover:text-[#263d32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
         {loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}
       </summary>
-      <div className="absolute top-full right-0 z-10 mt-3 w-[min(280px,calc(100vw-76px))] rounded-lg border border-[#e6eae1] bg-white p-4 text-left text-[#263d32] shadow-[0_15px_40px_#344d3220]">
+      <div className="absolute top-full right-0 z-10 mt-3 w-[min(280px,calc(100vw-76px))] rounded-lg border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] p-4 text-left text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3220]">
         {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
           <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">Your account</h3>
-          <p className="mt-2 break-all text-xs font-normal tracking-normal text-[#687d6d]">Signed in as {user.email}</p>
-          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Your game history syncs when you&apos;re signed in.</p>
+          <p className="mt-2 break-all text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
+          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Your game history syncs when you&apos;re signed in.</p>
           <button type="button" className={`${buttonStyles} mt-4`} onClick={handleSignOut} disabled={busy}>Sign out</button>
         </> : <>
           <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}</h3>
-          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d]">Sign in to sync your game history.</p>
+          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Sign in to sync your game history.</p>
           <form className="mt-4 grid gap-3" onSubmit={submit}>
             <label className="text-xs font-bold tracking-normal">Email
               <input className={inputStyles} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
@@ -133,8 +133,8 @@ export default function Account() {
             {mode === "signin" && <><button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("signup")}>Create an account</button><button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("reset")}>Forgot password?</button></>}
           </div>
         </>}
-        {error && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535]" role="alert">{error}</p>}
-        {notice && <p className="mt-3 text-xs font-normal tracking-normal text-[#57765e]" role="status">{notice}</p>}
+        {error && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{error}</p>}
+        {notice && <p className="mt-3 text-xs font-normal tracking-normal text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]" role="status">{notice}</p>}
       </div>
     </details>
   );

@@ -18,9 +18,9 @@ export default function AnswerMeaning({ word }) {
   }, [word, attempt]);
 
   return (
-    <section aria-label={`Meaning of ${word}`} className="mb-4 rounded-lg bg-[#f1f5ee] px-4 py-3 text-[#536e59]">
+    <section aria-label={`Meaning of ${word}`} className="mb-4 rounded-lg bg-[#f1f5ee] [[data-theme=dark]_&]:bg-[#394441] px-4 py-3 text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">
       <div aria-live="polite">
-        <h3 className="font-[Georgia,serif] text-[16px] text-[#3d6249]">{word.toLowerCase()}</h3>
+        <h3 className="font-[Georgia,serif] text-[16px] text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1]">{word.toLowerCase()}</h3>
         {lookup.status === "loading" && <p className="mt-1 text-[12px]">Looking up the meaning...</p>}
         {lookup.status === "missing" && <p className="mt-1 text-[12px]">No definition was found for this word.</p>}
         {lookup.status === "error" && <p className="mt-1 text-[12px]">Couldn&apos;t load the meaning. <button type="button" className="cursor-pointer font-bold underline underline-offset-2" onClick={() => { setLookup({ status: "loading" }); setAttempt((value) => value + 1); }}>Try again</button></p>}
