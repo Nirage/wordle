@@ -26,9 +26,9 @@ const RAINBOW_TILE_STYLES = [
   "[[data-theme=rainbow]_&]:border-[#ae94d5] [[data-theme=rainbow]_&]:bg-[#e1d2f8]",
 ];
 const SIDE_TITLE_STYLES = "mb-[15px] flex items-start gap-2 font-[Georgia,serif] text-[28px] leading-[1.1] tracking-[-1.2px] min-[641px]:text-[31px]";
-const SIDE_COPY_STYLES = "max-w-[210px] text-[12px] leading-[1.8] text-[#89968b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]";
+const SIDE_COPY_STYLES = "min-[641px]:max-w-[220px] text-[16px] leading-[1.8] text-[#89968b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]";
 const RULE_TILE_STYLES = "grid size-[37px] place-items-center rounded-[5px] font-[Georgia,serif] text-[18px]";
-const TABLE_CELL_STYLES = "border-t border-[#eef1eb] [[data-theme=dark]_&]:border-[#555b58] px-3 py-3 align-top text-[11px] text-[#798a7c] [[data-theme=dark]_&]:text-[#d3dad4]";
+const TABLE_CELL_STYLES = "border-t border-[#eef1eb] [[data-theme=dark]_&]:border-[#555b58] px-3 py-3 align-top text-[14px] text-[#798a7c] [[data-theme=dark]_&]:text-[#d3dad4]";
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -183,7 +183,7 @@ export default function Home() {
     <div className="mx-auto max-w-[1800px]">
       <main>
         <section className="px-5 pt-12 pb-[34px] text-center min-[641px]:pt-[61px] min-[641px]:pb-11 min-[1001px]:pt-[30px] min-[1001px]:pb-6" id="play">
-          <div className="flex items-center justify-center gap-2 text-[9px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]"><span className="inline-block size-[7px] rounded-full bg-[#d99a68]" /> A LITTLE GAME FOR YOUR BIG BRAIN</div>
+          <div className="flex items-center justify-center gap-2 text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]"><span className="inline-block size-[7px] shrink-0 rounded-full bg-[#d99a68]" /> A LITTLE GAME FOR YOUR BIG BRAIN</div>
           <h1 className="mt-[19px] mb-[15px] font-[Georgia,'Times_New_Roman',serif] text-[43px] leading-[1.07] tracking-[-2px] max-[380px]:text-[37px] min-[641px]:text-[clamp(42px,4.5vw,65px)] min-[641px]:tracking-[-2.7px] min-[1001px]:mt-3 min-[1001px]:mb-[10px] min-[1001px]:text-[clamp(42px,4vw,55px)]">A little word play<br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">goes a long way.</em></h1>
         </section>
 
@@ -192,23 +192,23 @@ export default function Home() {
             <h2 className={SIDE_TITLE_STYLES}><span className="shrink-0 text-[#96a79a] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#70428a]"><Icon name="spark" size="1em" /></span><span>Small game.<br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">Big energy.</em></span></h2>
             <p className={SIDE_COPY_STYLES}>Guess the five-letter word in six tries. Each guess gets you a little closer.</p>
             <div className="mt-[27px] grid grid-cols-3 gap-[10px] min-[641px]:grid-cols-1 min-[641px]:gap-[17px]">
-              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.correct}`}>A</span><div><strong className="block text-[11px]">Right on the money</strong><p className="mt-1 text-[10px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, right spot.</p></div></div>
-              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.present}`}>B</span><div><strong className="block text-[11px]">Almost there</strong><p className="mt-1 text-[10px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, wrong spot.</p></div></div>
-              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.absent}`}>C</span><div><strong className="block text-[11px]">Not this time</strong><p className="mt-1 text-[10px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">That letter isn&apos;t in the word.</p></div></div>
+              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.correct} shrink-0`}>A</span><div><strong className="block text-[14px]">Right on the money</strong><p className="mt-1 text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, right spot.</p></div></div>
+              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.present} shrink-0`}>B</span><div><strong className="block text-[14px]">Almost there</strong><p className="mt-1 text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, wrong spot.</p></div></div>
+              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.absent} shrink-0`}>C</span><div><strong className="block text-[14px]">Not this time</strong><p className="mt-1 text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">That letter isn&apos;t in the word.</p></div></div>
             </div>
-            <p className="mt-[22px] font-[Georgia,serif] text-[12px] italic text-[#9ca99c] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c] min-[641px]:mt-[30px]">Psst... letters can appear more than once.</p>
+            <p className="mt-[22px] font-[Georgia,serif] text-[16px] italic text-[#9ca99c] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c] min-[641px]:mt-[30px]">Psst... letters can appear more than once.</p>
             <section aria-label="Vocabulary word" className="mt-[25px] rounded-lg bg-[#e9eee2] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=rainbow]_&]:bg-[#c9efda] px-[19px] py-5 min-[1001px]:mt-[50px]">
-              <div className="flex items-center justify-between gap-2 text-[#78947c] [[data-theme=dark]_&]:text-[#d3dad4]"><span className="text-[9px] font-extrabold tracking-[1px]">WORD TO EXPLORE</span><Icon name="spark" size={18} /></div>
+              <div className="flex items-center justify-between gap-2 text-[#78947c] [[data-theme=dark]_&]:text-[#d3dad4]"><span className="text-[12px] font-extrabold tracking-[1px]">WORD TO EXPLORE</span><Icon name="spark" size={18} /></div>
               {dailyWord ? <div aria-live="polite">
                 <h3 className="mt-3 font-[Georgia,serif] text-[23px] leading-tight text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1] [overflow-wrap:anywhere]">{dailyWord.word}</h3>
-                <p className="mt-2 text-[12px] leading-[1.5] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">{dailyWord.meaning}</p>
-                <p className="mt-3 font-[Georgia,serif] text-[12px] leading-[1.5] italic text-[#6d8b72] [[data-theme=dark]_&]:text-[#d3dad4]">&ldquo;{dailyWord.example}&rdquo;</p>
-              </div> : <p className="mt-3 text-[12px] text-[#6d8b72] [[data-theme=dark]_&]:text-[#d3dad4]">Loading today&apos;s word...</p>}
+                <p className="mt-2 text-[16px] leading-[1.5] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">{dailyWord.meaning}</p>
+                <p className="mt-3 font-[Georgia,serif] text-[16px] leading-[1.5] italic text-[#6d8b72] [[data-theme=dark]_&]:text-[#d3dad4]">&ldquo;{dailyWord.example}&rdquo;</p>
+              </div> : <p className="mt-3 text-[16px] text-[#6d8b72] [[data-theme=dark]_&]:text-[#d3dad4]">Loading today&apos;s word...</p>}
             </section>
           </aside>
 
           <section className="order-0 w-full rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] pb-3 text-[8px] font-extrabold tracking-[1.1px] text-[#a7b3a5] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:text-[7px] max-[380px]:tracking-[.5px]"><ThemePicker /><Account /></div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] pb-3 text-[12px] font-extrabold tracking-[1.1px] text-[#a7b3a5] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px]"><ThemePicker /><Account /></div>
             <div className="flex items-end justify-between gap-2 pt-6 pb-5"><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[#ddaa79] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] [[data-theme=dark]_&]:text-[#ffc0a6] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span></div>
             <div className="-mx-2">
             <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
@@ -246,32 +246,32 @@ export default function Home() {
               </div>
             </form>
             </div>
-            <div className={`flex min-h-[51px] items-center justify-center gap-3 text-center text-[11px] ${finished ? "text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a4afa4] [[data-theme=dark]_&]:text-[#d3dad4]"}`} aria-live="polite">
+            <div className={`flex min-h-[51px] flex-wrap items-center justify-center gap-3 py-2 text-center text-[14px] ${finished ? "text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a4afa4] [[data-theme=dark]_&]:text-[#d3dad4]"}`} aria-live="polite">
               {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
             </div>
             {finished && <AnswerMeaning key={answer} word={answer} />}
             <div className="-mx-2 grid gap-[6px] pb-6 min-[641px]:-mx-[18px] min-[1001px]:pb-5" aria-label="On-screen keyboard">
               {KEYBOARD.map((row, index) => <div className="flex justify-center gap-[5px] max-[380px]:gap-[3px]" key={row}>
-                {index === 2 && <button className={`${KEY_STYLES} ${KEY_IDLE_STYLES} min-w-[38px] max-w-[56px] flex-[1.4] text-[10px]`} onClick={() => handleKey("ENTER")}>ENTER</button>}
+                {index === 2 && <button className={`${KEY_STYLES} ${KEY_IDLE_STYLES} min-w-[42px] max-w-[56px] flex-[1.4] text-[12px]`} onClick={() => handleKey("ENTER")}>ENTER</button>}
                 {row.split("").map((letter) => <button className={`${KEY_STYLES} min-w-0 max-w-[42px] flex-1 text-[13px] ${keyStates[letter] ? STATE_STYLES[keyStates[letter]] : KEY_IDLE_STYLES}`} key={letter} onClick={() => handleKey(letter)} aria-label={`${letter}${keyStates[letter] ? `, ${keyStates[letter]}` : ""}`}>{letter}</button>)}
                 {index === 2 && <button className={`${KEY_STYLES} ${KEY_IDLE_STYLES} min-w-[38px] max-w-[56px] flex-[1.4]`} onClick={() => handleKey("BACKSPACE")} aria-label="Delete letter"><Icon name="delete" size={20} /></button>}
               </div>)}
             </div>
-            <div className="-mx-5 flex justify-between border-t border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[15px] text-[8px] font-extrabold tracking-[.9px] text-[#b0bcb0] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:text-[7px] max-[380px]:tracking-[.5px] min-[641px]:-mx-[34px] min-[641px]:px-[34px]"><span>✳ &nbsp; A LITTLE CHALLENGE, JUST FOR YOU</span><span>NO. 001</span></div>
+            <div className="-mx-5 flex justify-between gap-2 border-t border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[15px] text-[12px] font-extrabold tracking-[.9px] text-[#b0bcb0] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px] min-[641px]:-mx-[34px] min-[641px]:px-[34px]"><span>✳ &nbsp; A LITTLE CHALLENGE, JUST FOR YOU</span><span className="shrink-0">NO. 001</span></div>
           </section>
 
           <aside className="order-2 w-full min-w-0 min-[641px]:order-none min-[641px]:col-span-2 min-[1001px]:col-span-1">
             <h2 className={SIDE_TITLE_STYLES}><span className="shrink-0 text-[#96a79a] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#70428a]"><Icon name="chart" size="1em" /></span><span className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">Look at you go.</span></h2>
             <p className={SIDE_COPY_STYLES}>Every little game adds up. Here&apos;s how you&apos;re doing so far.</p>
-            <div className="my-[27px] grid grid-cols-3 min-[1001px]:mt-[30px] min-[1001px]:mb-[25px] [&>div+div]:border-l [&>div+div]:border-[#e0e6dc] [&>div+div]:pl-[14px] max-[380px]:[&>div+div]:pl-2 [&_strong]:block [&_strong]:font-[Georgia,serif] [&_strong]:text-[30px] [&_strong]:font-normal [&_strong]:tracking-[-1px] [&_span]:mt-[7px] [&_span]:block [&_span]:text-[7px] [&_span]:font-extrabold [&_span]:tracking-[.6px] [&_span]:whitespace-nowrap [&_span]:text-[#a1aea2] [[data-theme=dark]_&_span]:text-[#c1cac2]"><div><strong>{results.length}</strong><span>GAMES PLAYED</span></div><div><strong>{winRate}<small className="text-[17px]">%</small></strong><span>WIN RATE</span></div><div><strong>{streak}</strong><span>WIN STREAK</span></div></div>
+            <div className="my-[27px] grid grid-cols-3 min-[1001px]:mt-[30px] min-[1001px]:mb-[25px] [&>div]:min-w-0 [&>div+div]:border-l [&>div+div]:border-[#e0e6dc] [&>div+div]:pl-[14px] max-[380px]:[&>div+div]:pl-2 [&_strong]:block [&_strong]:font-[Georgia,serif] [&_strong]:text-[30px] [&_strong]:font-normal [&_strong]:tracking-[-1px] [&_span]:mt-[7px] [&_span]:block [&_span]:text-[12px] [&_span]:font-extrabold [&_span]:tracking-[.6px] [&_span]:text-[#a1aea2] [[data-theme=dark]_&_span]:text-[#c1cac2]"><div><strong>{results.length}</strong><span>GAMES PLAYED</span></div><div><strong>{winRate}<small className="text-[17px]">%</small></strong><span>WIN RATE</span></div><div><strong>{streak}</strong><span>WIN STREAK</span></div></div>
             <section id="your-stats" aria-labelledby="history-heading" className="border-t border-[#dfe5da] [[data-theme=dark]_&]:border-[#555b58] pt-[17px]">
-              <h3 id="history-heading" className="mb-3 text-[11px] font-bold text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]">Your game history</h3>
-              {storageError && <p className="mb-3 text-[12px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{syncStatus === "storage-error" ? "Your browser history could not be loaded. Restore browser storage and refresh to play." : "Your browser storage is unavailable. Results may not be saved on this device."}</p>}
-              {syncStatus === "auth-error" && <p className="mb-3 text-[12px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t check your account. Refresh the page to try again.</p>}
-              {syncStatus === "error" && <p className="mb-3 text-[12px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
+              <h3 id="history-heading" className="mb-3 text-[16px] font-bold text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]">Your game history</h3>
+              {storageError && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{syncStatus === "storage-error" ? "Your browser history could not be loaded. Restore browser storage and refresh to play." : "Your browser storage is unavailable. Results may not be saved on this device."}</p>}
+              {syncStatus === "auth-error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t check your account. Refresh the page to try again.</p>}
+              {syncStatus === "error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
               <div className={`max-h-80 overflow-auto rounded-[9px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] ${FOCUS_STYLES}`} tabIndex={0} role="region" aria-label="Scrollable game history">
                 <table className="w-full border-collapse text-left">
-                  <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[8px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [&>th]:px-3 [&>th]:py-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
+                  <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[12px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [&>th]:px-3 [&>th]:py-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
                   <tbody>
                     {results.length === 0 ? <tr><td className={`${TABLE_CELL_STYLES} text-center font-[Georgia,serif] italic text-[#a6b2a5] [[data-theme=dark]_&]:text-[#d3dad4]`} colSpan="2">Your story starts with a word. Play a game to see your results here. ✳</td></tr> : results.map((result, index) => <tr key={result.id}>
                       <td className={TABLE_CELL_STYLES}><strong className="block tracking-[.5px] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]">#{String(results.length - index).padStart(3, "0")} &middot; {result.word}</strong><span className="mt-1 block">{new Date(result.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span></td>
@@ -280,12 +280,12 @@ export default function Home() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-[15px] text-[8px] font-extrabold tracking-[.5px] text-[#a5b1a4] [[data-theme=dark]_&]:text-[#d3dad4]" aria-live="polite">✳ &nbsp; {signedIn ? syncStatus === "syncing" ? "Syncing your results..." : syncStatus === "synced" ? "Your results are synced to your account." : "Your results are saved on this device until synced." : "Your results are saved in this browser."}</p>
+              <p className="mt-[15px] text-[12px] font-extrabold tracking-[.5px] text-[#a5b1a4] [[data-theme=dark]_&]:text-[#d3dad4]" aria-live="polite">✳ &nbsp; {signedIn ? syncStatus === "syncing" ? "Syncing your results..." : syncStatus === "synced" ? "Your results are synced to your account." : "Your results are saved on this device until synced." : "Your results are saved in this browser."}</p>
             </section>
           </aside>
         </div>
       </main>
-      <footer className="flex items-center justify-between border-t border-[#e3e8de] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[23px] min-[641px]:px-[6.1%] min-[641px]:py-[26px] min-[1001px]:py-[15px]"><span className="font-[Georgia,serif] text-[17px] font-bold tracking-[-.7px]">little word club<span className="text-[#d78c59] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></span><p className="hidden text-[8px] font-extrabold tracking-[1px] text-[#a5b2a5] [[data-theme=dark]_&]:text-[#d3dad4] min-[641px]:block">MADE FOR THE LITTLE MOMENTS IN BETWEEN.</p></footer>
+      <footer className="flex items-center justify-between border-t border-[#e3e8de] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[23px] min-[641px]:px-[6.1%] min-[641px]:py-[26px] min-[1001px]:py-[15px]"><span className="font-[Georgia,serif] text-[17px] font-bold tracking-[-.7px]">little word club<span className="text-[#d78c59] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></span><p className="hidden text-[12px] font-extrabold tracking-[1px] text-[#a5b2a5] [[data-theme=dark]_&]:text-[#d3dad4] min-[641px]:block">MADE FOR THE LITTLE MOMENTS IN BETWEEN.</p></footer>
     </div>
   );
 }
