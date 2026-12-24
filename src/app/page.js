@@ -277,7 +277,7 @@ export default function Home() {
               {storageError && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{syncStatus === "storage-error" ? "Your browser history could not be loaded. Restore browser storage and refresh to play." : "Your browser storage is unavailable. Results may not be saved on this device."}</p>}
               {syncStatus === "auth-error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t check your account. Refresh the page to try again.</p>}
               {syncStatus === "error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
-              <div className={`max-h-full overflow-auto rounded-[9px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] ${FOCUS_STYLES}`} tabIndex={0} role="region" aria-label="Scrollable game history">
+              <div className={`max-h-[495px] overflow-auto rounded-[9px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] ${FOCUS_STYLES}`} tabIndex={0} role="region" aria-label="Scrollable game history">
                 <table className="w-full border-collapse text-left">
                   <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[12px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [&>th]:p-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
                   <tbody>
