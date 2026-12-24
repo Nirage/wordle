@@ -212,7 +212,10 @@ export default function Home() {
           </aside>
 
           <section className="order-0 w-full rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] pb-3 text-[12px] font-extrabold tracking-[1.1px] text-[#a7b3a5] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px]"><ThemePicker /><Account /></div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] pb-3 text-[12px] font-extrabold tracking-[1.1px] text-[#a7b3a5] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px]">
+              <ThemePicker />
+              <Account />
+            </div>
             <div className="flex items-end justify-between gap-2 pt-6 pb-5"><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[#ddaa79] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] [[data-theme=dark]_&]:text-[#ffc0a6] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span></div>
             <div className="-mx-2">
             <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>

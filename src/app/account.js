@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   getAuth,
+  GoogleAuthProvider,
+  linkWithPopup,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
 } from "firebase/auth";
 import { app } from "../lib/firebase";
@@ -26,6 +29,22 @@ function errorMessage(error) {
       return "Email or password not recognised. Please try again.";
     case "auth/email-already-in-use":
       return "That email is already in use. Try signing in instead.";
+    case "auth/account-exists-with-different-credential":
+      return "An account already uses that email. Sign in with your existing method, then link Google from your account.";
+    case "auth/credential-already-in-use":
+    case "auth/email-already-exists":
+      return "That Google account is already linked to another account. Sign in with it to access its history.";
+    case "auth/provider-already-linked":
+      return "A Google account is already linked to this account.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Google sign-in was cancelled. Please try again.";
+    case "auth/popup-blocked":
+      return "Your browser blocked the sign-in window. Allow pop-ups and try again.";
+    case "auth/unauthorized-domain":
+      return "Google sign-in is not available on this domain.";
+    case "auth/operation-not-allowed":
+      return "This sign-in method is not enabled. Please contact the site owner.";
     case "auth/weak-password":
       return "That password is too weak. Please choose a stronger one.";
     case "auth/too-many-requests":
@@ -39,6 +58,7 @@ function errorMessage(error) {
 
 export default function Account() {
   const [user, setUser] = useState(null);
+  const [googleLinked, setGoogleLinked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState("signin");
   const [email, setEmail] = useState("");
@@ -49,6 +69,7 @@ export default function Account() {
 
   useEffect(() => onAuthStateChanged(auth, (nextUser) => {
     setUser(nextUser);
+    setGoogleLinked(Boolean(nextUser?.providerData.some((provider) => provider.providerId === "google.com")));
     setLoading(false);
   }, () => {
     setError("Could not check your account. Please refresh the page.");
@@ -89,6 +110,27 @@ export default function Account() {
     }
   }
 
+  async function handleGoogle() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      if (user) {
+        await linkWithPopup(user, new GoogleAuthProvider());
+        setGoogleLinked(true);
+        setNotice("Google is linked to your account. Your game history stays the same.");
+      } else {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        setEmail("");
+        setPassword("");
+      }
+    } catch (authError) {
+      setError(errorMessage(authError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSignOut() {
     setBusy(true);
     setError("");
@@ -115,10 +157,15 @@ export default function Account() {
           <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">Your account</h3>
           <p className="mt-2 break-all text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
           <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Your game history syncs when you&apos;re signed in.</p>
+          {!googleLinked && <button type="button" className={`${linkStyles} mt-4 block`} onClick={handleGoogle} disabled={busy}>Link a Google account</button>}
           <button type="button" className={`${buttonStyles} mt-4`} onClick={handleSignOut} disabled={busy}>Sign out</button>
         </> : <>
           <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}</h3>
           <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Sign in to sync your game history.</p>
+          {mode !== "reset" && <>
+            <button type="button" className={`${buttonStyles} mt-4 w-full`} onClick={handleGoogle} disabled={busy}>Continue with Google</button>
+            <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Already have an account? Sign in with your existing method first to link Google and keep your history.</p>
+          </>}
           <form className="mt-4 grid gap-3" onSubmit={submit}>
             <label className="text-xs font-bold tracking-normal">Email
               <input className={inputStyles} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
