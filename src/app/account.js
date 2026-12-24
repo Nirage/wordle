@@ -15,9 +15,9 @@ import {
 import { app } from "../lib/firebase";
 
 const auth = getAuth(app);
-const inputStyles = "mt-1 w-full rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] px-3 py-2 text-sm font-normal tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] focus:outline-2 focus:outline-[#a8bbaa]";
+const inputStyles = "mt-1.5 w-full rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#69716d] bg-white [[data-theme=dark]_&]:bg-[#414449] px-3 py-2.5 text-sm font-normal tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] focus:outline-2 focus:outline-[#a8bbaa]";
 const buttonStyles = "cursor-pointer rounded-md bg-[#789a7d] px-3 py-2 text-sm font-bold tracking-normal text-white motion-safe:transition-colors hover:bg-[#64866d] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
-const linkStyles = "cursor-pointer text-left text-xs font-bold tracking-normal text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] underline underline-offset-2 hover:text-[#263d32] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
+const linkStyles = "cursor-pointer text-center text-xs font-bold tracking-normal text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] underline underline-offset-2 hover:text-[#263d32] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
 
 function errorMessage(error) {
   switch (error.code) {
@@ -153,40 +153,43 @@ export default function Account() {
       <summary className="cursor-pointer list-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] hover:text-[#263d32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
         {loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}
       </summary>
-      <div className="absolute inset-x-0 top-0 z-10 rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 py-5 text-left text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:px-[34px] min-[641px]:py-[22px]">
+      <div className="absolute inset-0 z-10 flex overflow-y-auto rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 text-center text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:px-[34px]">
         <button type="button" aria-label="Close account" className="absolute top-4 right-5 cursor-pointer text-2xl leading-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]" onClick={() => {
           accountRef.current.open = false;
           accountRef.current.querySelector("summary").focus();
         }}>&times;</button>
+        <div className="m-auto w-full max-w-[330px] py-12">
         {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
-          <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">Your account</h3>
-          <p className="mt-2 break-all text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
-          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Your game history syncs when you&apos;re signed in.</p>
-          {!googleLinked && <button type="button" className={`${linkStyles} mt-4 block`} onClick={handleGoogle} disabled={busy}>Link a Google account</button>}
-          <button type="button" className={`${buttonStyles} mt-4`} onClick={handleSignOut} disabled={busy}>Sign out</button>
+          <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">Your account<span className="text-[#ddaa79]">.</span></h3>
+          <p className="mt-3 break-all text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
+          <p className="mt-2 text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Your game history syncs when you&apos;re signed in.</p>
+          {!googleLinked && <button type="button" className={`${linkStyles} mx-auto mt-5 block`} onClick={handleGoogle} disabled={busy}>Link a Google account</button>}
+          <button type="button" className={`${buttonStyles} mt-5 px-6 py-2.5`} onClick={handleSignOut} disabled={busy}>Sign out</button>
         </> : <>
-          <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}</h3>
-          <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Sign in to sync your game history.</p>
+          <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}<span className="text-[#ddaa79]">.</span></h3>
+          <p className="mt-2 text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Sign in to sync your game history.</p>
           {mode !== "reset" && <>
-            <button type="button" className={`${buttonStyles} mt-4 w-full`} onClick={handleGoogle} disabled={busy}>Continue with Google</button>
-            <p className="mt-2 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Already have an account? Sign in with your existing method first to link Google and keep your history.</p>
+            <button type="button" className="mt-5 w-full cursor-pointer rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#69716d] bg-white [[data-theme=dark]_&]:bg-[#414449] px-3 py-2.5 text-sm font-bold tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] hover:bg-[#f8faf6] [[data-theme=dark]_&]:hover:bg-[#505450] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]" onClick={handleGoogle} disabled={busy}>Continue with Google</button>
+            <div className="mt-4 flex items-center gap-3 text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4] before:h-px before:flex-1 before:bg-[#e6eae1] [[data-theme=dark]_&]:before:bg-[#555b58] after:h-px after:flex-1 after:bg-[#e6eae1] [[data-theme=dark]_&]:after:bg-[#555b58]">or continue with email</div>
           </>}
-          <form className="mt-4 grid gap-3" onSubmit={submit}>
+          <form className="mt-4 grid gap-3 text-left" onSubmit={submit}>
             <label className="text-xs font-bold tracking-normal">Email
               <input className={inputStyles} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
             </label>
             {mode !== "reset" && <label className="text-xs font-bold tracking-normal">Password
               <input className={inputStyles} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required value={password} onChange={(event) => setPassword(event.target.value)} />
             </label>}
-            <button type="submit" className={buttonStyles} disabled={busy}>{busy ? "Please wait..." : mode === "signup" ? "Sign up" : mode === "reset" ? "Send reset email" : "Sign in"}</button>
+            <button type="submit" className={`${buttonStyles} py-2.5`} disabled={busy}>{busy ? "Please wait..." : mode === "signup" ? "Sign up" : mode === "reset" ? "Send reset email" : "Sign in"}</button>
           </form>
-          <div className="mt-3 grid gap-2">
+          {mode !== "reset" && <p className="mt-4 text-xs font-normal leading-relaxed tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Already have an account? Sign in with your existing method first to link Google and keep your history.</p>}
+          <div className="mt-4 grid justify-items-center gap-3">
             {mode !== "signin" && <button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("signin")}>Back to sign in</button>}
             {mode === "signin" && <><button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("signup")}>Create an account</button><button type="button" className={linkStyles} disabled={busy} onClick={() => changeMode("reset")}>Forgot password?</button></>}
           </div>
         </>}
         {error && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{error}</p>}
         {notice && <p className="mt-3 text-xs font-normal tracking-normal text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]" role="status">{notice}</p>}
+        </div>
       </div>
     </details>
   );
