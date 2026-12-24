@@ -243,7 +243,8 @@ export default function Home() {
                 const submitted = guesses[row];
                 const letters = submitted || (row === guesses.length && !finished ? current : "");
                 const states = submitted ? evaluateGuess(submitted, answer) : [];
-                return <div className="grid grid-cols-5 gap-[6px]" role="row" key={row}>
+                const winningRow = won && row === guesses.length - 1;
+                return <div className={`grid grid-cols-5 gap-[6px] ${winningRow ? "winning-row" : ""}`} role="row" key={row}>
                   {Array.from({ length: 5 }, (_, col) => <div role="gridcell" aria-label={`Guess ${row + 1}, letter ${col + 1}${letters[col] ? `: ${letters[col]}${states[col] ? `, ${states[col]}` : ""}` : ": empty"}`} className={`grid aspect-square place-items-center rounded-[5px] border font-[Georgia,serif] text-[25px] font-bold ${lastAttempt && row === MAX_GUESSES - 1 ? "ring-1 ring-[#d99a68]" : ""} ${states[col] ? STATE_STYLES[states[col]] : letters[col] && invalidGuess && row === guesses.length ? "border-[#d7aaa5] [[data-theme=dark]_&]:border-[#555b58] bg-[#f8eeec] [[data-theme=dark]_&]:bg-[#593c3c] text-[#a66560] [[data-theme=dark]_&]:text-[#ffc0a6]" : letters[col] ? "border-[#a8bbaa] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]" : `border-[#e7ece3] [[data-theme=dark]_&]:border-[#555b58] bg-[#f8faf6] [[data-theme=dark]_&]:bg-[#414449] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] ${RAINBOW_TILE_STYLES[col]}`}`} key={col}>{letters[col] || ""}</div>)}
                 </div>;
               })}

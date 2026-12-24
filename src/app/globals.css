@@ -1,1 +1,35 @@
 @import "tailwindcss";
+
+@keyframes tile-odometer {
+  0%, 100% {
+    transform: rotateX(0);
+  }
+  45%, 55% {
+    transform: rotateX(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winning-row > [role="gridcell"] {
+    --tile-delay: 0ms;
+    animation: tile-odometer 600ms ease-in-out both;
+    animation-delay: var(--tile-delay);
+    transition: background-color 300ms var(--tile-delay), color 300ms var(--tile-delay);
+  }
+
+  .winning-row > [role="gridcell"]:nth-child(2) {
+    --tile-delay: 100ms;
+  }
+
+  .winning-row > [role="gridcell"]:nth-child(3) {
+    --tile-delay: 200ms;
+  }
+
+  .winning-row > [role="gridcell"]:nth-child(4) {
+    --tile-delay: 300ms;
+  }
+
+  .winning-row > [role="gridcell"]:nth-child(5) {
+    --tile-delay: 400ms;
+  }
+}
