@@ -211,7 +211,7 @@ export default function Home() {
             </section>
           </aside>
 
-          <section className="order-0 w-full rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
+          <section className="relative order-0 w-full rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] pb-3 text-[12px] font-extrabold tracking-[1.1px] text-[#a7b3a5] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px]">
               <ThemePicker />
               <Account />

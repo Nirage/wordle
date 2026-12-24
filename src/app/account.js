@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   getAuth,
@@ -57,6 +57,7 @@ function errorMessage(error) {
 }
 
 export default function Account() {
+  const accountRef = useRef(null);
   const [user, setUser] = useState(null);
   const [googleLinked, setGoogleLinked] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -148,11 +149,15 @@ export default function Account() {
   }
 
   return (
-    <details className="relative">
+    <details ref={accountRef}>
       <summary className="cursor-pointer list-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] hover:text-[#263d32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
         {loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}
       </summary>
-      <div className="absolute top-full right-0 z-10 mt-3 w-[min(280px,calc(100vw-76px))] rounded-lg border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] p-4 text-left text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3220]">
+      <div className="absolute inset-x-0 top-0 z-10 rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 py-5 text-left text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:px-[34px] min-[641px]:py-[22px]">
+        <button type="button" aria-label="Close account" className="absolute top-4 right-5 cursor-pointer text-2xl leading-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]" onClick={() => {
+          accountRef.current.open = false;
+          accountRef.current.querySelector("summary").focus();
+        }}>&times;</button>
         {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
           <h3 className="font-[Georgia,serif] text-xl font-normal tracking-normal">Your account</h3>
           <p className="mt-2 break-all text-xs font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
