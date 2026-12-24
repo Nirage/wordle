@@ -28,7 +28,7 @@ const RAINBOW_TILE_STYLES = [
 const SIDE_TITLE_STYLES = "mb-[15px] flex items-start gap-2 font-[Georgia,serif] text-[28px] leading-[1.1] tracking-[-1.2px] min-[641px]:text-[31px]";
 const SIDE_COPY_STYLES = "min-[641px]:max-w-[220px] text-[16px] leading-[1.8] text-[#89968b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]";
 const RULE_TILE_STYLES = "grid size-[37px] place-items-center rounded-[5px] font-[Georgia,serif] text-[18px]";
-const TABLE_CELL_STYLES = "border-t border-[#eef1eb] [[data-theme=dark]_&]:border-[#555b58] px-3 py-3 align-top text-[14px] text-[#798a7c] [[data-theme=dark]_&]:text-[#d3dad4]";
+const TABLE_CELL_STYLES = "border-t border-[#eef1eb] [[data-theme=dark]_&]:border-[#555b58] p-3 align-top text-[14px] text-[#798a7c] [[data-theme=dark]_&]:text-[#d3dad4]";
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -182,12 +182,16 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-[1800px]">
       <main>
-        <section className="px-5 pt-12 pb-[34px] text-center min-[641px]:pt-[61px] min-[641px]:pb-11 min-[1001px]:pt-[30px] min-[1001px]:pb-6" id="play">
-          <div className="flex items-center justify-center gap-2 text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]"><span className="inline-block size-[7px] shrink-0 rounded-full bg-[#d99a68]" /> A LITTLE GAME FOR YOUR BIG BRAIN</div>
-          <h1 className="mt-[19px] mb-[15px] font-[Georgia,'Times_New_Roman',serif] text-[43px] leading-[1.07] tracking-[-2px] max-[380px]:text-[37px] min-[641px]:text-[clamp(42px,4.5vw,65px)] min-[641px]:tracking-[-2.7px] min-[1001px]:mt-3 min-[1001px]:mb-[10px] min-[1001px]:text-[clamp(42px,4vw,55px)]">A little word play<br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">goes a long way.</em></h1>
+        <section className="p-5 text-center hidden min-[641px]:block" id="play">
+          <div className="flex items-center justify-center gap-2 text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]">
+            A LITTLE GAME FOR YOUR BIG BRAIN
+          </div>
+          <h1 className="mt-[19px] font-[Georgia,'Times_New_Roman',serif] text-[43px] leading-[1.07] tracking-[-2px] max-[380px]:text-[37px] min-[641px]:text-[clamp(42px,4.5vw,65px)] min-[641px]:tracking-[-2.7px] min-[1001px]:mt-3 min-[1001px]:text-[clamp(42px,4vw,55px)]">
+            A little word play<br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">goes a long way.</em>
+          </h1>
         </section>
 
-        <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] px-[18px] pb-[55px] min-[641px]:grid min-[641px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[641px]:px-[25px] min-[641px]:pb-20 min-[1001px]:max-w-[1250px] min-[1001px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1001px]:gap-[clamp(35px,5vw,75px)] min-[1001px]:pb-[30px]">
+        <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] px-[18px] py-[24px] min-[641px]:grid min-[641px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[641px]:px-[25px] min-[1001px]:max-w-[1250px] min-[1001px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1001px]:gap-[clamp(35px,5vw,75px)] min-[1001px]:py-[12px]">
           <aside className="order-1 w-full min-[641px]:order-none" id="how-to-play">
             <h2 className={SIDE_TITLE_STYLES}><span className="shrink-0 text-[#96a79a] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#70428a]"><Icon name="spark" size="1em" /></span><span>Small game.<br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">Big energy.</em></span></h2>
             <p className={SIDE_COPY_STYLES}>Guess the five-letter word in six tries. Each guess gets you a little closer.</p>
@@ -250,7 +254,7 @@ export default function Home() {
               {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
             </div>
             {finished && <AnswerMeaning key={answer} word={answer} />}
-            <div className="-mx-2 grid gap-[6px] pb-6 min-[641px]:-mx-[18px] min-[1001px]:pb-5" aria-label="On-screen keyboard">
+            <div className="-mx-2 grid gap-[6px] pb-6 min-[641px]:-mx-[18px]" aria-label="On-screen keyboard">
               {KEYBOARD.map((row, index) => <div className="flex justify-center gap-[5px] max-[380px]:gap-[3px]" key={row}>
                 {index === 2 && <button className={`${KEY_STYLES} ${KEY_IDLE_STYLES} min-w-[42px] max-w-[56px] flex-[1.4] text-[12px]`} onClick={() => handleKey("ENTER")}>ENTER</button>}
                 {row.split("").map((letter) => <button className={`${KEY_STYLES} min-w-0 max-w-[42px] flex-1 text-[13px] ${keyStates[letter] ? STATE_STYLES[keyStates[letter]] : KEY_IDLE_STYLES}`} key={letter} onClick={() => handleKey(letter)} aria-label={`${letter}${keyStates[letter] ? `, ${keyStates[letter]}` : ""}`}>{letter}</button>)}
@@ -271,7 +275,7 @@ export default function Home() {
               {syncStatus === "error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
               <div className={`max-h-80 overflow-auto rounded-[9px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] ${FOCUS_STYLES}`} tabIndex={0} role="region" aria-label="Scrollable game history">
                 <table className="w-full border-collapse text-left">
-                  <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[12px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [&>th]:px-3 [&>th]:py-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
+                  <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[12px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [&>th]:p-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
                   <tbody>
                     {results.length === 0 ? <tr><td className={`${TABLE_CELL_STYLES} text-center font-[Georgia,serif] italic text-[#a6b2a5] [[data-theme=dark]_&]:text-[#d3dad4]`} colSpan="2">Your story starts with a word. Play a game to see your results here. ✳</td></tr> : results.map((result, index) => <tr key={result.id}>
                       <td className={TABLE_CELL_STYLES}><strong className="block tracking-[.5px] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]">#{String(results.length - index).padStart(3, "0")} &middot; {result.word}</strong><span className="mt-1 block">{new Date(result.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span></td>
