@@ -149,9 +149,10 @@ export default function Account() {
   }
 
   return (
-    <details ref={accountRef}>
-      <summary className="cursor-pointer list-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] hover:text-[#263d32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
-        {loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}
+    <details ref={accountRef} className="min-w-0 max-w-full">
+      <summary className="flex h-[42px] max-w-[260px] cursor-pointer list-none flex-col items-center justify-center rounded-full border border-[#dce5d9] bg-[#e9eee7] px-4 text-center text-[#64866d] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#505450] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
+        <span className="leading-[14px]">{loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}</span>
+        {!loading && user?.email && <span className="max-w-full truncate text-[11px] leading-[14px] font-normal tracking-normal" title={user.email}>({user.email})</span>}
       </summary>
       <div className="absolute inset-0 z-10 flex overflow-y-auto rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 text-center text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:px-[34px]">
         <button type="button" aria-label="Close account" className="absolute top-4 right-5 cursor-pointer text-2xl leading-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]" onClick={() => {
