@@ -182,12 +182,9 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-[1800px]">
       <main>
-        <section className="p-5 text-center hidden min-[641px]:block" id="play">
-          <div className="flex items-center justify-center gap-2 text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]">
+        <section className="p-5 pb-0 text-center hidden min-[641px]:block" id="play">
+          <h1 className="flex items-center justify-center gap-2 text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]">
             A LITTLE GAME FOR YOUR BIG BRAIN
-          </div>
-          <h1 className="mt-[19px] font-[Georgia,'Times_New_Roman',serif] text-[43px] leading-[1.07] tracking-[-2px] max-[380px]:text-[37px] min-[641px]:text-[clamp(42px,4.5vw,65px)] min-[641px]:tracking-[-2.7px] min-[1001px]:mt-3 min-[1001px]:text-[clamp(42px,4vw,55px)]">
-            A little word play<br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">goes a long way.</em>
           </h1>
         </section>
 
@@ -255,7 +252,7 @@ export default function Home() {
             </form>
             </div>
             <div className={`flex min-h-[51px] flex-wrap items-center justify-center gap-3 py-2 text-center text-[14px] ${finished ? "text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a4afa4] [[data-theme=dark]_&]:text-[#d3dad4]"}`} aria-live="polite">
-              {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
+              {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button type="button" className={`inline-flex cursor-pointer items-center gap-[5px] rounded-md border border-[#a8bbaa] px-4 py-2 font-bold text-[#536e59] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#505450] [[data-theme=rainbow]_&]:border-[#b6a4c4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] ${FOCUS_STYLES}`} onClick={newGame}>Play again <Icon name="arrow" size={15} /></button></> : message || "Type a word and press enter"}
             </div>
             {finished && <AnswerMeaning key={answer} word={answer} />}
             <div className="-mx-2 grid gap-[6px] pb-6 min-[641px]:-mx-[18px]" aria-label="On-screen keyboard">

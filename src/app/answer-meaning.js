@@ -28,7 +28,7 @@ export default function AnswerMeaning({ word }) {
           <div className="mt-1 max-h-[120px] space-y-1 overflow-auto text-[16px] leading-[1.5]" tabIndex={0}>
             {lookup.definition.meanings.map((meaning, index) => <p key={`${meaning.partOfSpeech}-${index}`}><strong className="italic">{meaning.partOfSpeech}.</strong> {meaning.definition}</p>)}
           </div>
-          <p className="mt-2 text-[14px]">Definitions from the <a className="underline" href={lookup.definition.source} target="_blank" rel="noreferrer">source</a> via <a className="underline" href="https://dictionaryapi.dev/" target="_blank" rel="noreferrer">Free Dictionary API</a> · <a className="underline" href={lookup.definition.licenseUrl} target="_blank" rel="noreferrer">{lookup.definition.licenseName}</a></p>
+          <p className="mt-2 text-[14px]">Definitions from the <a className="underline" href={lookup.definition.source} target="_blank" rel="noreferrer">source</a> via <a className="underline" href="https://dictionaryapi.dev/" target="_blank" rel="noreferrer">Dictionary API</a> · <a className="underline" href={lookup.definition.licenseUrl} target="_blank" rel="noreferrer">{lookup.definition.licenseName}</a></p>
         </>}
       </div>
     </section>
