@@ -162,13 +162,13 @@ export default function Account() {
         }}>CONTINUE WITH GAME <span aria-hidden="true" className="text-2xl leading-none">&times;</span></button>
         <div className="m-auto w-full max-w-[330px] pt-20 pb-12">
         {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
-          <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">Your account<span className="text-[#ddaa79]">.</span></h3>
+          <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">Your account<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79]">.</span></h3>
           <p className="mt-3 break-all text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
           <p className="mt-2 text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Your game history syncs when you&apos;re signed in.</p>
           {!googleLinked && <button type="button" className={`${linkStyles} mx-auto mt-5 block`} onClick={handleGoogle} disabled={busy}>Link a Google account</button>}
           <button type="button" className={`${buttonStyles} mt-5 px-6 py-2.5`} onClick={handleSignOut} disabled={busy}>Sign out</button>
         </> : <>
-          <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}<span className="text-[#ddaa79]">.</span></h3>
+          <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">{mode === "signup" ? "Create an account" : mode === "reset" ? "Reset password" : "Welcome back"}<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79]">.</span></h3>
           <p className="mt-2 text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Sign in to sync your game history.</p>
           {mode !== "reset" && <>
             <button type="button" className="mt-5 w-full cursor-pointer rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#69716d] bg-white [[data-theme=dark]_&]:bg-[#414449] px-3 py-2.5 text-sm font-bold tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] hover:bg-[#f8faf6] [[data-theme=dark]_&]:hover:bg-[#505450] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]" onClick={handleGoogle} disabled={busy}>Continue with Google</button>
