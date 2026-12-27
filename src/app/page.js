@@ -4,7 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Account from "./account";
 import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
-import { completeOneShot, createOneShotSession, ONE_SHOT_LIMIT_SECONDS, oneShotRemaining as getOneShotRemaining } from "./one-shot.mjs";
+import { getModePath, getPathMode } from "./mode-routes.mjs";
+import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
 import { getModeRecord } from "./results-storage.mjs";
 import ThemePicker from "./theme-picker";
 import useResults from "./use-results";
@@ -51,17 +52,17 @@ function Icon({ name, size = 20 }) {
     delete: <><path d="M9 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L2 12l7-7Z" /><path d="m12 9 5 6m0-6-5 6" /></>,
     standard: <g stroke="none"><rect x="2" y="2" width="9" height="9" rx="1" fill="#789a7d" /><rect x="13" y="2" width="9" height="9" rx="1" fill="#d8ae6d" /><rect x="2" y="13" width="9" height="9" rx="1" fill="#aeb8ac" /><rect x="13" y="13" width="9" height="9" rx="1" fill="#789a7d" /></g>,
     "standard-flame": <path fill="#789a7d" stroke="#536e59" d={FLAME_PATH} />,
-    "one-shot": <text x="12" y="19" textAnchor="middle" fill="currentColor" stroke="none" fontSize="22" fontWeight="bold">1</text>,
+    "one-shot": <text x="12" y="19" textAnchor="middle" fill="currentColor" stroke="none" fontSize="22" fontWeight="bold" className="font-[Georgia,serif]">1</text>,
     hard: <><defs><linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stopColor="#dc2626" /><stop offset="55%" stopColor="#f97316" /><stop offset="100%" stopColor="#facc15" /></linearGradient></defs><path fill={`url(#${gradientId})`} stroke="#c2410c" d={FLAME_PATH} /></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export default function Home() {
+export default function Home({ initialMode = "standard" }) {
   const [answer, setAnswer] = useState("");
   const [guesses, setGuesses] = useState([]);
   const [current, setCurrent] = useState("");
-  const [mode, setMode] = useState("standard");
+  const [mode, setMode] = useState(initialMode);
   const { results, addResult, storageError, syncStatus, retrySync, authReady, signedIn } = useResults();
   const [message, setMessage] = useState("");
   const [wordStatus, setWordStatus] = useState("loading");
@@ -244,7 +245,7 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleKey]);
 
-  function startGame(nextMode) {
+  const startGame = useCallback((nextMode) => {
     if (!wordLists) {
       setAnswer("");
       setWordStatus("loading");
@@ -271,40 +272,73 @@ export default function Home() {
     setInvalidGuess(false);
     setAnswer(session ? session.answer : pickAnswer(wordLists.answers));
     return true;
-  }
+  }, [wordLists]);
+
+  useEffect(() => {
+    if (mode !== "one-shot" || oneShot || !wordLists || !authReady) return;
+    const timer = setTimeout(() => startGame("one-shot"), 0);
+    return () => clearTimeout(timer);
+  }, [mode, oneShot, wordLists, authReady, startGame]);
 
   function newGame() {
     startGame(mode);
   }
 
-  function finishExpiredOneShot() {
+  const finishExpiredOneShot = useCallback(() => {
     if (mode !== "one-shot" || !oneShot || finished || getOneShotRemaining(oneShot.startedAt) > 0) return false;
     finishOneShot(null, oneShot.startedAt + ONE_SHOT_LIMIT_SECONDS * 1000);
     return true;
-  }
+  }, [mode, oneShot, finished, finishOneShot]);
 
-  function changeMode(nextMode) {
-    if (nextMode === mode) return;
-    if (finishExpiredOneShot()) return;
-    if (!finished && (guesses.length > 0 || current || (mode === "one-shot" && oneShot)) && !window.confirm("Switching modes will start a new game and discard your current guesses. Continue?")) return;
-    if (finishExpiredOneShot()) return;
-    if (startGame(nextMode)) setMode(nextMode);
-  }
+  const changeMode = useCallback((nextMode) => {
+    if (nextMode === mode) return true;
+    if (finishExpiredOneShot()) return false;
+    if (!finished && (guesses.length > 0 || current || (mode === "one-shot" && oneShot)) && !window.confirm("Switching modes will start a new game and discard your current guesses. Continue?")) return false;
+    if (finishExpiredOneShot()) return false;
+    if (!wordLists) {
+      setMode(nextMode);
+      return true;
+    }
+    if (!authReady) {
+      setOneShotError("Your account is still loading. Please try again.");
+      return false;
+    }
+    if (!startGame(nextMode)) return false;
+    setMode(nextMode);
+    return true;
+  }, [mode, finishExpiredOneShot, finished, guesses.length, current, oneShot, wordLists, authReady, startGame]);
+
+  useEffect(() => {
+    function onPopState() {
+      const nextMode = getPathMode(window.location.pathname, process.env.NEXT_PUBLIC_BASE_PATH);
+      if (nextMode && !changeMode(nextMode)) {
+        window.history.pushState(null, "", `${getModePath(mode, process.env.NEXT_PUBLIC_BASE_PATH)}${window.location.search}${window.location.hash}`);
+      }
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [changeMode, mode]);
 
   return (
     <div className="flex min-h-screen">
       <nav aria-label="Game modes" className="sticky top-0 flex h-screen w-[52px] shrink-0 flex-col items-center gap-3 border-r border-[#dfe5da] bg-[#eef2eb] px-[3px] py-5 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4]">
         <a href="https://nirage.co.uk" aria-label="Nirage" className={`mb-3 font-[Georgia,serif] text-[26px] font-bold tracking-[-.5px] text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1] ${FOCUS_STYLES}`}>n<span className="text-[#d78c59]">.</span></a>
-        {[["standard", "Wordle"], ["hard", "Hard"], ["one-shot", "One Shot"]].map(([value, label]) => <button
+        {[["standard", "Wordle"], ["hard", "Hard"], ["one-shot", "One Shot"]].map(([value, label]) => <a
           key={value}
-          type="button"
-          disabled={mode === value || !wordLists || !authReady}
+          href={getModePath(value, process.env.NEXT_PUBLIC_BASE_PATH)}
+          aria-disabled={mode === value || !wordLists || !authReady}
           aria-current={mode === value ? "page" : undefined}
           aria-label={`${label} game${mode === value ? ", selected" : ""}`}
           title={`${label} game`}
-          onClick={() => changeMode(value)}
+          onClick={(event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            if (mode !== value && wordLists && authReady && changeMode(value)) {
+              window.history.pushState(null, "", getModePath(value, process.env.NEXT_PUBLIC_BASE_PATH));
+            }
+          }}
           className={`grid size-11 place-items-center rounded-md border motion-safe:transition-colors ${FOCUS_STYLES} ${mode === value ? value === "standard" ? "border-[#3d6249] bg-[#3d6249] text-white" : "border-[#789a7d] bg-[#789a7d] text-white" : "cursor-pointer border-transparent text-[#536e59] hover:border-[#a8bbaa] hover:bg-white [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#414449]"}`}
-        ><Icon name={value} size="26" /></button>)}
+        ><Icon name={value} size="26" /></a>)}
       </nav>
     <div className="mx-auto w-full min-w-0 max-w-[1800px]">
       <main>

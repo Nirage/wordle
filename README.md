@@ -13,6 +13,8 @@ Select the grid icon for Standard or the flame icon for Hard in the left-hand ga
 
 Select **1** for One Shot. A pre-filled clue reveals exactly one green letter and one gold letter, and a synonym gives an additional hint. Only answers with a curated synonym and a suitable clue are used in this mode; hints may still have more than one possible answer. You have one valid guess and two minutes; the timer starts when the clues appear, and an expired game counts as a loss. The elapsed time is shown in history and synced for signed-in users. Reloading discards an unfinished game; switching modes asks for confirmation first. Like other results, the timer is client-reported and is not cheat-proof.
 
+Each mode has a shareable route: `/` for Standard, `/hard/` for Hard, and `/one-shot/` for One Shot. On a GitHub Pages repository site, these routes follow the repository base path. Opening or reloading a route starts a new game; saved results are unchanged.
+
 Use the **Style** toggle in the footer to choose White, Dark gray, or Rainbow. Your choice is saved in this browser when storage is available.
 
 After a game, the app looks up the answer's definitions and parts of speech from the [Free Dictionary API](https://dictionaryapi.dev/), with source and licence links shown alongside them. The lookup sends the answer to that service; definitions may be unavailable or unsuitable for children.
