@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GUEST_KEY, IMPORT_KEY, loadResults, mergeResults } from "./results-storage.mjs";
+import { GUEST_KEY, IMPORT_KEY, getModeRecord, loadResults, mergeResults } from "./results-storage.mjs";
 
 function storage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -28,4 +28,22 @@ test("merges retries without duplicates and does not overwrite invalid history",
   assert.throws(() => loadResults(store, "alice"), /Invalid saved history/);
   assert.equal(store.getItem(IMPORT_KEY), null);
   assert.equal(store.getItem(GUEST_KEY), "{}");
+});
+
+test("counts results separately by mode, including legacy games as standard", () => {
+  const results = [
+    { won: true },
+    { won: false, mode: "standard" },
+    { won: true, mode: "hard" },
+    { won: false, mode: "hard" },
+    { won: true, mode: "hard" },
+  ];
+  assert.deepEqual(getModeRecord(results, "standard"), { wins: 1, losses: 1 });
+  assert.deepEqual(getModeRecord(results, "hard"), { wins: 2, losses: 1 });
+  assert.deepEqual(getModeRecord([], "hard"), { wins: 0, losses: 0 });
+});
+
+test("retains a known mode when merging an older copy of a result", () => {
+  const result = { id: "one", date: "2026-01-01T00:00:00.000Z", mode: "hard" };
+  assert.deepEqual(mergeResults([result], [{ id: result.id, date: result.date }]), [result]);
 });

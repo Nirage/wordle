@@ -22,9 +22,9 @@ function database() {
     },
     async batch(statements) {
       for (const { args } of statements) {
-        const [user_id, id, date, word, won, attempts] = args;
+        const [user_id, id, date, word, won, attempts, mode] = args;
         const key = `${user_id}:${id}`;
-        if (!rows.has(key)) rows.set(key, { user_id, id, date, word, won, attempts });
+        if (!rows.has(key)) rows.set(key, { user_id, id, date, word, won, attempts, mode });
       }
     },
   };
@@ -43,14 +43,19 @@ test("syncs results only for the verified user and handles retries idempotently"
     body: body && JSON.stringify(body),
   });
   try {
-    const result = { id: "one", date: "2026-12-17T12:00:00.000Z", word: "APPLE", won: true, attempts: 3 };
-    assert.equal((await worker.fetch(request("alice", "POST", { results: [result] }), { DB: db })).status, 200);
+    const result = { id: "one", date: "2026-12-17T12:00:00.000Z", word: "APPLE", won: true, attempts: 3, mode: "hard" };
+    const legacy = { ...result, id: "two" };
+    delete legacy.mode;
+    assert.equal((await worker.fetch(request("alice", "POST", { results: [result, legacy] }), { DB: db })).status, 200);
     await worker.fetch(request("alice", "POST", { results: [result] }), { DB: db });
     const alice = await worker.fetch(request("alice", "GET"), { DB: db });
     assert.equal(alice.headers.get("Access-Control-Allow-Origin"), "https://wordle.nirage.co.uk");
-    assert.deepEqual((await alice.json()).results, [result]);
+    const data = await alice.json();
+    assert.equal(data.modeSupport, true);
+    assert.deepEqual(data.results, [result, { ...legacy, mode: "standard" }]);
     assert.deepEqual((await (await worker.fetch(request("bob", "GET"), { DB: db })).json()).results, []);
     assert.equal((await worker.fetch(request("alice", "POST", { results: [{ ...result, won: false }] }), { DB: db })).status, 400);
+    assert.equal((await worker.fetch(request("alice", "POST", { results: [{ ...result, mode: "unknown" }] }), { DB: db })).status, 400);
   } finally {
     globalThis.fetch = originalFetch;
   }

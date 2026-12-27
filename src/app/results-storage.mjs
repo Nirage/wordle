@@ -3,8 +3,19 @@ export const IMPORT_KEY = "little-word-club-imported-v1";
 
 export function mergeResults(...lists) {
   const results = new Map();
-  for (const list of lists) for (const result of list) results.set(result.id, result);
+  for (const list of lists) for (const result of list) {
+    const previous = results.get(result.id);
+    results.set(result.id, result.mode === undefined && previous?.mode !== undefined
+      ? { ...result, mode: previous.mode }
+      : result);
+  }
   return [...results.values()].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+}
+
+export function getModeRecord(results, mode) {
+  const games = results.filter((result) => result.mode === mode || (mode === "standard" && result.mode === undefined));
+  const wins = games.filter((result) => result.won).length;
+  return { wins, losses: games.length - wins };
 }
 
 export function loadResults(storage, uid) {

@@ -9,7 +9,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries using your keyboard or the on-screen keys. On mobile, tap the squares to open your device's keyboard. Green means the letter is in the right spot, gold means it belongs elsewhere, and gray means it was not used in that position. Repeated letters are counted. Each five-letter guess is checked against a Datamuse word list generated at build time; unrecognized guesses turn muted red and do not use a turn. Delete clears the entire unrecognized guess. Datamuse's vocabulary is not a definitive dictionary and may include unusual words or omit valid ones. Each new game has a randomly selected answer rather than a shared daily puzzle.
 
-Select the grid icon for Standard or the flame icon for Hard in the left-hand game bar. In Hard mode, every guess must reuse all green and gold letters revealed so far, including repeated letters, and keep green letters in their revealed positions. Gold letters may be reused in any position. An invalid hard-mode guess does not use a turn. Switching modes starts a new game, with confirmation before an unfinished game is discarded. Both modes share the same history and statistics.
+Select the grid icon for Standard or the flame icon for Hard in the left-hand game bar. In Hard mode, every guess must reuse all green and gold letters revealed so far, including repeated letters, and keep green letters in their revealed positions. Gold letters may be reused in any position. An invalid hard-mode guess does not use a turn. Switching modes starts a new game, with confirmation before an unfinished game is discarded. Both modes share the same history and overall statistics, with separate win and loss counts by mode. Games saved before mode tracking are counted as Standard.
 
 Use the **Style** toggle above the game to choose White, Dark gray, or Rainbow. Your choice is saved in this browser when storage is available.
 
@@ -39,10 +39,12 @@ The workflow gets the base path from GitHub Pages when it builds. After changing
 
 The site remains on GitHub Pages. Before deploying the updated frontend:
 
-1. In Cloudflare, open the D1 database bound to `wordle-api`, select **Console**, and run the SQL in `worker/schema.sql`.
+1. In Cloudflare, open the D1 database bound to `wordle-api` and select **Console**. For a new database, run `worker/schema.sql`. For an existing database created before mode tracking, run `worker/add-game-mode.sql` once instead; existing results will be marked Standard.
 2. Open **Workers & Pages → wordle-api → Edit code**, replace the starter code with `worker/index.js`, and deploy. Keep the existing D1 binding named `DB`.
 3. Confirm the Worker URL in `src/app/use-results.js` matches the deployed Worker. The Worker allows requests from `https://wordle.nirage.co.uk` and `http://localhost:3000`; update the allowed origins if the site moves.
 4. Deploy the frontend through GitHub Pages, then sign in and test saving and retrieving a game on another device.
+
+Deploy the database change and Worker before the frontend. The updated frontend keeps results pending and reports a sync error if the Worker does not yet support game modes.
 
 The Worker sends each Firebase ID token to Firebase's account lookup endpoint over HTTPS and checks the project and user claims before accessing that user's rows. D1 is accessible only through its Worker binding; the browser never connects directly to the database. Results are client-reported and are not cheat-proof.
 

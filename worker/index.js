@@ -7,7 +7,8 @@ function isResult(result) {
     !Number.isNaN(Date.parse(result.date)) && new Date(result.date).toISOString() === result.date &&
     typeof result.word === "string" && /^[A-Z]{5}$/.test(result.word) &&
     typeof result.won === "boolean" && Number.isInteger(result.attempts) &&
-    result.attempts >= 1 && result.attempts <= 6 && (result.won || result.attempts === 6);
+    result.attempts >= 1 && result.attempts <= 6 && (result.won || result.attempts === 6) &&
+    (result.mode === undefined || result.mode === "standard" || result.mode === "hard");
 }
 
 async function getUserId(request) {
@@ -60,8 +61,8 @@ const worker = {
       const userId = await getUserId(request);
       if (!userId) return reply({ error: "Sign in required" }, 401);
       if (request.method === "GET") {
-        const rows = await env.DB.prepare("SELECT id, date, word, won, attempts FROM game_results WHERE user_id = ? ORDER BY date DESC, id DESC").bind(userId).all();
-        return reply({ results: rows.results.map((row) => ({ ...row, won: Boolean(row.won) })) });
+        const rows = await env.DB.prepare("SELECT id, date, word, won, attempts, mode FROM game_results WHERE user_id = ? ORDER BY date DESC, id DESC").bind(userId).all();
+        return reply({ modeSupport: true, results: rows.results.map((row) => ({ ...row, won: Boolean(row.won) })) });
       }
 
       const body = await request.text();
@@ -76,8 +77,8 @@ const worker = {
         return reply({ error: "Invalid results" }, 400);
       }
       await env.DB.batch(data.results.map((result) =>
-        env.DB.prepare("INSERT INTO game_results (user_id, id, date, word, won, attempts) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, id) DO NOTHING")
-          .bind(userId, result.id, result.date, result.word, result.won ? 1 : 0, result.attempts)));
+        env.DB.prepare("INSERT INTO game_results (user_id, id, date, word, won, attempts, mode) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, id) DO NOTHING")
+          .bind(userId, result.id, result.date, result.word, result.won ? 1 : 0, result.attempts, result.mode ?? "standard")));
       return reply({ saved: data.results.length });
     } catch (error) {
       console.error("Results request failed:", error);
