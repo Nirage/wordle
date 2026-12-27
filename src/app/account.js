@@ -18,6 +18,7 @@ const auth = getAuth(app);
 const inputStyles = "mt-1.5 w-full rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#69716d] bg-white [[data-theme=dark]_&]:bg-[#414449] px-3 py-2.5 text-sm font-normal tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] focus:outline-2 focus:outline-[#a8bbaa]";
 const buttonStyles = "cursor-pointer rounded-md bg-[#789a7d] px-3 py-2 text-sm font-bold tracking-normal text-white motion-safe:transition-colors hover:bg-[#64866d] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
 const linkStyles = "cursor-pointer text-center text-xs font-bold tracking-normal text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] underline underline-offset-2 hover:text-[#263d32] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
+const accountControlStyles = "flex h-[42px] max-w-[260px] cursor-pointer items-center justify-center rounded-full border-2 border-[#dce5d9] px-2 text-center text-[#64866d] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#505450] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
 
 function errorMessage(error) {
   switch (error.code) {
@@ -150,16 +151,16 @@ export default function Account() {
 
   return (
     <details ref={accountRef} className="min-w-0 max-w-full">
-      <summary className="flex h-[42px] max-w-[260px] cursor-pointer list-none flex-col items-center justify-center rounded-full border-2 border-[#dce5d9] px-2 text-center text-[#64866d] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#505450] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]">
+      <summary className={`${accountControlStyles} list-none flex-col`}>
         <span className="leading-[14px]">{loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}</span>
         {!loading && user?.email && <span className="max-w-full truncate text-[11px] leading-[14px] font-normal tracking-normal" title={user.email}>({user.email})</span>}
       </summary>
       <div className="absolute inset-0 z-10 flex overflow-y-auto rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 text-center text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:px-[34px]">
-        <button type="button" aria-label="Close account" className="absolute top-4 right-5 cursor-pointer text-2xl leading-none text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]" onClick={() => {
+        <button type="button" className={`${accountControlStyles} absolute top-5 right-5 gap-2 min-[641px]:top-[22px] min-[641px]:right-[34px]`} onClick={() => {
           accountRef.current.open = false;
           accountRef.current.querySelector("summary").focus();
-        }}>&times;</button>
-        <div className="m-auto w-full max-w-[330px] py-12">
+        }}>CONTINUE WITH GAME <span aria-hidden="true" className="text-2xl leading-none">&times;</span></button>
+        <div className="m-auto w-full max-w-[330px] pt-20 pb-12">
         {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
           <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">Your account<span className="text-[#ddaa79]">.</span></h3>
           <p className="mt-3 break-all text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
