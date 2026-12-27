@@ -25,3 +25,26 @@ export function getKeyStates(guesses, answer) {
   }
   return keys;
 }
+
+export function getHardModeError(guess, previousGuesses, answer) {
+  const required = {};
+  for (const previous of previousGuesses) {
+    const states = evaluateGuess(previous, answer);
+    const counts = {};
+    for (let i = 0; i < 5; i++) {
+      if (states[i] === "correct" && guess[i] !== previous[i]) {
+        return `Keep ${previous[i]} in position ${i + 1}.`;
+      }
+      if (states[i] !== "absent") counts[previous[i]] = (counts[previous[i]] || 0) + 1;
+    }
+    for (const [letter, count] of Object.entries(counts)) {
+      required[letter] = Math.max(required[letter] || 0, count);
+    }
+  }
+  for (const [letter, count] of Object.entries(required)) {
+    if ([...guess].filter((character) => character === letter).length < count) {
+      return count === 1 ? `Use the revealed letter ${letter}.` : `Use ${count} copies of ${letter}.`;
+    }
+  }
+  return null;
+}

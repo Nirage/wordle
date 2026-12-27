@@ -9,6 +9,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries using your keyboard or the on-screen keys. On mobile, tap the squares to open your device's keyboard. Green means the letter is in the right spot, gold means it belongs elsewhere, and gray means it was not used in that position. Repeated letters are counted. Each five-letter guess is checked against a Datamuse word list generated at build time; unrecognized guesses turn muted red and do not use a turn. Delete clears the entire unrecognized guess. Datamuse's vocabulary is not a definitive dictionary and may include unusual words or omit valid ones. Each new game has a randomly selected answer rather than a shared daily puzzle.
 
+Select the grid icon for Standard or the flame icon for Hard in the left-hand game bar. In Hard mode, every guess must reuse all green and gold letters revealed so far, including repeated letters, and keep green letters in their revealed positions. Gold letters may be reused in any position. An invalid hard-mode guess does not use a turn. Switching modes starts a new game, with confirmation before an unfinished game is discarded. Both modes share the same history and statistics.
+
 Use the **Style** toggle above the game to choose White, Dark gray, or Rainbow. Your choice is saved in this browser when storage is available.
 
 After a game, the app looks up the answer's definitions and parts of speech from the [Free Dictionary API](https://dictionaryapi.dev/), with source and licence links shown alongside them. The lookup sends the answer to that service; definitions may be unavailable or unsuitable for children.

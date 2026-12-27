@@ -6,7 +6,7 @@ import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
 import ThemePicker from "./theme-picker";
 import useResults from "./use-results";
-import { evaluateGuess, getKeyStates } from "./words.mjs";
+import { evaluateGuess, getHardModeError, getKeyStates } from "./words.mjs";
 
 const KEYBOARD = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 const MAX_GUESSES = 6;
@@ -30,12 +30,18 @@ const SIDE_COPY_STYLES = "min-[641px]:max-w-[220px] text-[16px] leading-[1.8] te
 const RULE_TILE_STYLES = "grid size-[37px] place-items-center rounded-[5px] font-[Georgia,serif] text-[18px]";
 const TABLE_CELL_STYLES = "border-t border-[#eef1eb] [[data-theme=dark]_&]:border-[#555b58] p-3 align-top text-[14px] text-[#798a7c] [[data-theme=dark]_&]:text-[#d3dad4]";
 
+function pickAnswer(answers) {
+  return answers[Math.floor(Math.random() * answers.length)];
+}
+
 function Icon({ name, size = 20 }) {
   const paths = {
     spark: <><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z" /><path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z" /></>,
     chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
     arrow: <><path d="M5 12h14M14 7l5 5-5 5" /></>,
     delete: <><path d="M9 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L2 12l7-7Z" /><path d="m12 9 5 6m0-6-5 6" /></>,
+    standard: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
+    hard: <path d="M12 22c4.4 0 7-3 7-6.5 0-2.8-1.6-5.2-4-7-.2 2.1-1.2 3.2-2 3.5.2-4-2-7.5-4-9-.1 3-1 5.2-2.5 7C5 11.8 5 13.5 5 15.5 5 19 7.6 22 12 22Z" />,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
@@ -44,6 +50,7 @@ export default function Home() {
   const [answer, setAnswer] = useState("");
   const [guesses, setGuesses] = useState([]);
   const [current, setCurrent] = useState("");
+  const [mode, setMode] = useState("standard");
   const { results, addResult, storageError, syncStatus, retrySync, authReady, signedIn } = useResults();
   const [message, setMessage] = useState("");
   const [wordStatus, setWordStatus] = useState("loading");
@@ -85,7 +92,7 @@ export default function Home() {
         const lists = { answers: data.answers, words: new Set(data.words) };
         if (!controller.signal.aborted) {
           setWordLists(lists);
-          setAnswer(lists.answers[Math.floor(Math.random() * lists.answers.length)]);
+          setAnswer(pickAnswer(lists.answers));
           setWordStatus("ready");
         }
       } catch {
@@ -126,6 +133,12 @@ export default function Home() {
         setMessage("That word wasn't found. Try another.");
         return;
       }
+      const hardModeError = mode === "hard" && getHardModeError(current, guesses, answer);
+      if (hardModeError) {
+        setInvalidGuess(true);
+        setMessage(hardModeError);
+        return;
+      }
       const nextGuesses = [...guesses, current];
       setGuesses(nextGuesses);
       setCurrent("");
@@ -148,7 +161,7 @@ export default function Home() {
       setCurrent((value) => value.length < 5 ? value + key : value);
       setMessage("");
     }
-  }, [answer, current, finished, guesses, invalidGuess, wordLists, authReady, addResult]);
+  }, [answer, current, finished, guesses, invalidGuess, wordLists, authReady, addResult, mode]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -171,7 +184,7 @@ export default function Home() {
     setMessage("");
     setInvalidGuess(false);
     if (wordLists) {
-      setAnswer(wordLists.answers[Math.floor(Math.random() * wordLists.answers.length)]);
+      setAnswer(pickAnswer(wordLists.answers));
     } else {
       setAnswer("");
       setWordStatus("loading");
@@ -179,8 +192,29 @@ export default function Home() {
     }
   }
 
+  function changeMode(nextMode) {
+    if (nextMode === mode) return;
+    if (!finished && (guesses.length > 0 || current) && !window.confirm("Switching modes will start a new game and discard your current guesses. Continue?")) return;
+    setMode(nextMode);
+    newGame();
+  }
+
   return (
-    <div className="mx-auto max-w-[1800px]">
+    <div className="flex min-h-screen">
+      <nav aria-label="Game modes" className="sticky top-0 flex h-screen w-[52px] shrink-0 flex-col items-center gap-3 border-r border-[#dfe5da] bg-[#eef2eb] px-[3px] py-5 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4]">
+        <a href="https://nirage.co.uk" aria-label="Nirage" className={`mb-3 font-[Georgia,serif] text-[22px] font-bold tracking-[-.5px] text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1] ${FOCUS_STYLES}`}>n<span className="text-[#d78c59]">.</span></a>
+        {[["standard", "Standard"], ["hard", "Hard"]].map(([value, label]) => <button
+          key={value}
+          type="button"
+          disabled={mode === value}
+          aria-current={mode === value ? "page" : undefined}
+          aria-label={`${label} game${mode === value ? ", selected" : ""}`}
+          title={`${label} game`}
+          onClick={() => changeMode(value)}
+          className={`grid size-11 place-items-center rounded-md border motion-safe:transition-colors ${FOCUS_STYLES} ${mode === value ? "border-[#789a7d] bg-[#789a7d] text-white" : "cursor-pointer border-transparent text-[#536e59] hover:border-[#a8bbaa] hover:bg-white [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#414449]"}`}
+        ><Icon name={value} size={22} /></button>)}
+      </nav>
+    <div className="mx-auto w-full min-w-0 max-w-[1800px]">
       <main>
         <section className="p-5 pb-0 text-center hidden min-[641px]:block" id="play">
           <h1 className="flex items-center justify-center gap-2 text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]">
@@ -188,8 +222,8 @@ export default function Home() {
           </h1>
         </section>
 
-        <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[641px]:grid min-[641px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[641px]:px-[25px] min-[1001px]:max-w-[1250px] min-[1001px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1001px]:gap-[clamp(35px,5vw,75px)] min-[1001px]:py-[12px]">
-          <aside className="order-1 w-full min-[641px]:order-none" id="how-to-play">
+        <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[800px]:grid min-[800px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[800px]:px-[25px] min-[1150px]:max-w-[1250px] min-[1150px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1150px]:gap-[clamp(35px,5vw,75px)] min-[1150px]:py-[12px]">
+          <aside className="order-1 w-full min-[800px]:order-none" id="how-to-play">
             <h2 className={SIDE_TITLE_STYLES}><span className="shrink-0 text-[#96a79a] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#70428a]"><Icon name="spark" size="1em" /></span><span>Small game.<br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">Big energy.</em></span></h2>
             <p className={SIDE_COPY_STYLES}>Guess the five-letter word in six tries. Each guess gets you a little closer.</p>
             <div className="mt-[27px] grid grid-cols-3 gap-[10px] min-[641px]:grid-cols-1 min-[641px]:gap-[17px]">
@@ -208,12 +242,13 @@ export default function Home() {
             </section>
           </aside>
 
-          <section className="relative order-0 w-full rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[641px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
+          <section className="relative order-0 w-full rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[800px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] pb-3 text-[12px] font-extrabold tracking-[1.1px] text-[#a7b3a5] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px]">
               <ThemePicker />
               <Account />
             </div>
             <div className="flex items-end justify-between gap-2 pt-6 pb-5"><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[#ddaa79] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] [[data-theme=dark]_&]:text-[#ffc0a6] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span></div>
+            {mode === "hard" && <p className="pb-4 text-center text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">Hard mode: reuse revealed letters and keep green letters in place.</p>}
             <div className="-mx-2">
             <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
               <input
@@ -265,7 +300,7 @@ export default function Home() {
             <div className="-mx-5 flex justify-between gap-2 border-t border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[15px] text-[12px] font-extrabold tracking-[.9px] text-[#b0bcb0] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px] min-[641px]:-mx-[34px] min-[641px]:px-[34px]"><span>✳ &nbsp; A LITTLE CHALLENGE, JUST FOR YOU</span><span className="shrink-0">NO. 001</span></div>
           </section>
 
-          <aside className="order-2 w-full min-w-0 min-[641px]:order-none min-[641px]:col-span-2 min-[1001px]:col-span-1">
+          <aside className="order-2 w-full min-w-0 min-[800px]:order-none min-[800px]:col-span-2 min-[1150px]:col-span-1">
             <h2 className={SIDE_TITLE_STYLES}><span className="shrink-0 text-[#96a79a] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#70428a]"><Icon name="chart" size="1em" /></span><span className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">Look at you go.</span></h2>
             <p className={SIDE_COPY_STYLES}>Every little game adds up. Here&apos;s how you&apos;re doing so far.</p>
             <div className="my-[27px] grid grid-cols-3 min-[1001px]:mt-[30px] min-[1001px]:mb-[25px] [&>div]:min-w-0 [&>div+div]:border-l [&>div+div]:border-[#e0e6dc] [&>div+div]:pl-[14px] max-[380px]:[&>div+div]:pl-2 [&_strong]:block [&_strong]:font-[Georgia,serif] [&_strong]:text-[30px] [&_strong]:font-normal [&_strong]:tracking-[-1px] [&_span]:mt-[7px] [&_span]:block [&_span]:text-[12px] [&_span]:font-extrabold [&_span]:tracking-[.6px] [&_span]:text-[#a1aea2] [[data-theme=dark]_&_span]:text-[#c1cac2]"><div><strong>{results.length}</strong><span>GAMES PLAYED</span></div><div><strong>{winRate}<small className="text-[17px]">%</small></strong><span>WIN RATE</span></div><div><strong>{streak}</strong><span>WIN STREAK</span></div></div>
@@ -291,6 +326,7 @@ export default function Home() {
         </div>
       </main>
       <footer className="flex items-center justify-between border-t border-[#e3e8de] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[23px] min-[641px]:px-[6.1%] min-[641px]:py-[26px] min-[1001px]:py-[15px]"><span className="font-[Georgia,serif] text-[17px] font-bold tracking-[-.7px]">little word club<span className="text-[#d78c59] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></span><p className="hidden text-[12px] font-extrabold tracking-[1px] text-[#a5b2a5] [[data-theme=dark]_&]:text-[#d3dad4] min-[641px]:block">MADE FOR THE LITTLE MOMENTS IN BETWEEN.</p></footer>
+    </div>
     </div>
   );
 }
