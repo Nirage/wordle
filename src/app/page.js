@@ -211,7 +211,7 @@ export default function Home() {
     <div className="flex min-h-screen">
       <nav aria-label="Game modes" className="sticky top-0 flex h-screen w-[52px] shrink-0 flex-col items-center gap-3 border-r border-[#dfe5da] bg-[#eef2eb] px-[3px] py-5 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4]">
         <a href="https://nirage.co.uk" aria-label="Nirage" className={`mb-3 font-[Georgia,serif] text-[26px] font-bold tracking-[-.5px] text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1] ${FOCUS_STYLES}`}>n<span className="text-[#d78c59]">.</span></a>
-        {[["standard", "Standard"], ["hard", "Hard"]].map(([value, label]) => <button
+        {[["standard", "Wordle"], ["hard", "Hard"]].map(([value, label]) => <button
           key={value}
           type="button"
           disabled={mode === value}
@@ -224,10 +224,11 @@ export default function Home() {
       </nav>
     <div className="mx-auto w-full min-w-0 max-w-[1800px]">
       <main>
-        <section className="p-5 pb-0 text-center hidden min-[641px]:block" id="play">
-          <h1 className="flex items-center justify-center gap-2 text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166]">
+        <section className="grid items-center gap-3 p-2 pb-0 text-[12px] font-extrabold tracking-[1.1px] max-[380px]:tracking-[.5px] min-[641px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" id="play">
+          <h1 className="hidden text-center text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166] min-[641px]:col-start-2 min-[641px]:block">
             A LITTLE GAME FOR YOUR BIG BRAIN
           </h1>
+          <div className="min-w-0 max-w-full justify-self-end min-[641px]:col-start-3"><Account /></div>
         </section>
 
         <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[800px]:grid min-[800px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[800px]:px-[25px] min-[1150px]:max-w-[1250px] min-[1150px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1150px]:gap-[clamp(35px,5vw,75px)] min-[1150px]:py-[12px]">
@@ -237,9 +238,9 @@ export default function Home() {
               <p className={SIDE_COPY_STYLES}>Guess the five-letter word in six tries. Each guess gets you a little closer.</p>
             </div>
             <div className="mt-[27px] grid grid-cols-3 gap-[10px] min-[641px]:grid-cols-1 min-[641px]:gap-[17px]">
-              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.correct} shrink-0`}>A</span><div><strong className="block text-[14px]">Right on the money</strong><p className="mt-1 text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, right spot.</p></div></div>
-              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.present} shrink-0`}>B</span><div><strong className="block text-[14px]">Almost there</strong><p className="mt-1 text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, wrong spot.</p></div></div>
-              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.absent} shrink-0`}>C</span><div><strong className="block text-[14px]">Not this time</strong><p className="mt-1 text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">That letter isn&apos;t in the word.</p></div></div>
+              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.correct} shrink-0`}>A</span><div><strong className="block text-[14px]">Right on the money</strong><p className="text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, right spot.</p></div></div>
+              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.present} shrink-0`}>B</span><div><strong className="block text-[14px]">Almost there</strong><p className="text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">Right letter, wrong spot.</p></div></div>
+              <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.absent} shrink-0`}>C</span><div><strong className="block text-[14px]">Not this time</strong><p className="text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c]">That letter isn&apos;t in the word.</p></div></div>
             </div>
             <p className="relative mt-[22px] inline-block rounded-xl border border-[#dfe5da] bg-white px-4 py-3 font-[Georgia,serif] text-[16px] italic text-[#536e59] after:absolute after:-bottom-[7px] after:left-[22px] after:size-3 after:rotate-45 after:border-r after:border-b after:border-[#dfe5da] after:bg-white after:content-[''] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:after:border-[#555b58] [[data-theme=dark]_&]:after:bg-[#394441] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] [[data-theme=rainbow]_&]:text-[#40514c] [[data-theme=rainbow]_&]:after:border-[#d6c3e4] [[data-theme=rainbow]_&]:after:bg-[#f1e8f4] min-[641px]:mt-[30px]">Psst... letters can appear more than once.</p>
             <section aria-label="Vocabulary word" className="mt-[25px] rounded-lg bg-[#e9eee2] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=rainbow]_&]:bg-[#c9efda] px-[19px] py-5 min-[1001px]:mt-[50px]">
@@ -253,11 +254,9 @@ export default function Home() {
           </aside>
 
           <section className="relative order-0 w-full rounded-[12px] border-2 border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[800px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] pb-3 text-[12px] font-extrabold tracking-[1.1px] text-[#a7b3a5] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px]">
-              <ThemePicker />
-              <Account />
+            <div className="flex items-end justify-between gap-2 pb-5">
+              <h2 className="font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] [[data-theme=dark]_&]:text-[#ffc0a6] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span>
             </div>
-            <div className="flex items-end justify-between gap-2 pt-6 pb-5"><h2 className="mt-[5px] font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] [[data-theme=dark]_&]:text-[#ffc0a6] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span></div>
             {mode === "hard" && <p className="pb-4 text-center text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">Hard mode: reuse revealed letters and keep green letters in place.</p>}
             <div className="-mx-2">
             <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
@@ -307,7 +306,6 @@ export default function Home() {
                 {index === 2 && <button className={`${KEY_STYLES} ${KEY_IDLE_STYLES} min-w-[38px] max-w-[56px] flex-[1.4]`} onClick={() => handleKey("BACKSPACE")} aria-label="Delete letter"><Icon name="delete" size={20} /></button>}
               </div>)}
             </div>
-            <div className="-mx-5 flex justify-between gap-2 border-t border-[#edf0ea] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[15px] text-[12px] font-extrabold tracking-[.9px] text-[#b0bcb0] [[data-theme=dark]_&]:text-[#d3dad4] max-[380px]:tracking-[.5px] min-[641px]:-mx-[34px] min-[641px]:px-[34px]"><span>✳ &nbsp; A LITTLE CHALLENGE, JUST FOR YOU</span><span className="shrink-0">NO. 001</span></div>
           </section>
 
           <aside className="order-2 w-full min-w-0 min-[800px]:order-none min-[800px]:col-span-2 min-[1150px]:col-span-1">
@@ -347,7 +345,11 @@ export default function Home() {
           </aside>
         </div>
       </main>
-      <footer className="flex items-center justify-between border-t border-[#e3e8de] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[23px] min-[641px]:px-[6.1%] min-[641px]:py-[26px] min-[1001px]:py-[15px]"><span className="font-[Georgia,serif] text-[17px] font-bold tracking-[-.7px]">little word club<span className="text-[#d78c59] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></span><p className="hidden text-[12px] font-extrabold tracking-[1px] text-[#a5b2a5] [[data-theme=dark]_&]:text-[#d3dad4] min-[641px]:block">MADE FOR THE LITTLE MOMENTS IN BETWEEN.</p></footer>
+      <footer className="grid items-center justify-items-center gap-3 border-t border-[#e3e8de] [[data-theme=dark]_&]:border-[#555b58] px-5 py-[23px] min-[641px]:px-[6.1%] min-[641px]:py-[26px] min-[1001px]:grid-cols-[1fr_auto_1fr] min-[1001px]:py-[15px]">
+        <span className="font-[Georgia,serif] text-[17px] font-bold tracking-[-.7px] min-[1001px]:justify-self-start">little word club<span className="text-[#d78c59] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></span>
+        <ThemePicker />
+        <p className="hidden text-center text-[12px] font-extrabold tracking-[1px] text-[#a5b2a5] [[data-theme=dark]_&]:text-[#d3dad4] min-[641px]:block min-[1001px]:justify-self-end min-[1001px]:text-right">MADE FOR THE LITTLE MOMENTS IN BETWEEN.</p>
+      </footer>
     </div>
     </div>
   );

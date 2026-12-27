@@ -11,7 +11,7 @@ Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries
 
 Select the grid icon for Standard or the flame icon for Hard in the left-hand game bar. In Hard mode, every guess must reuse all green and gold letters revealed so far, including repeated letters, and keep green letters in their revealed positions. Gold letters may be reused in any position. An invalid hard-mode guess does not use a turn. Switching modes starts a new game, with confirmation before an unfinished game is discarded. Both modes share the same history and overall statistics, with separate win and loss counts by mode. Games saved before mode tracking are counted as Standard.
 
-Use the **Style** toggle above the game to choose White, Dark gray, or Rainbow. Your choice is saved in this browser when storage is available.
+Use the **Style** toggle in the footer to choose White, Dark gray, or Rainbow. Your choice is saved in this browser when storage is available.
 
 After a game, the app looks up the answer's definitions and parts of speech from the [Free Dictionary API](https://dictionaryapi.dev/), with source and licence links shown alongside them. The lookup sends the answer to that service; definitions may be unavailable or unsuitable for children.
 
