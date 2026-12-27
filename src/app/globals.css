@@ -9,6 +9,15 @@
   }
 }
 
+@keyframes arrow-nudge {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .winning-row > [role="gridcell"] {
     --tile-delay: 0ms;
