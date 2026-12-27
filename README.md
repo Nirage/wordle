@@ -11,6 +11,8 @@ Open [http://localhost:3000](http://localhost:3000). Guess the word in six tries
 
 Select the grid icon for Standard or the flame icon for Hard in the left-hand game bar. In Hard mode, every guess must reuse all green and gold letters revealed so far, including repeated letters, and keep green letters in their revealed positions. Gold letters may be reused in any position. An invalid hard-mode guess does not use a turn. Switching modes starts a new game, with confirmation before an unfinished game is discarded. Both modes share the same history and overall statistics, with separate win and loss counts by mode. Games saved before mode tracking are counted as Standard.
 
+Select **1** for One Shot. A pre-filled clue reveals exactly one green letter and one gold letter, and a synonym gives an additional hint. Only answers with a curated synonym and a suitable clue are used in this mode; hints may still have more than one possible answer. You have one valid guess and two minutes; the timer starts when the clues appear, and an expired game counts as a loss. The elapsed time is shown in history and synced for signed-in users. Reloading discards an unfinished game; switching modes asks for confirmation first. Like other results, the timer is client-reported and is not cheat-proof.
+
 Use the **Style** toggle in the footer to choose White, Dark gray, or Rainbow. Your choice is saved in this browser when storage is available.
 
 After a game, the app looks up the answer's definitions and parts of speech from the [Free Dictionary API](https://dictionaryapi.dev/), with source and licence links shown alongside them. The lookup sends the answer to that service; definitions may be unavailable or unsuitable for children.
@@ -25,7 +27,7 @@ The vocabulary card teaches a separate word with a simple meaning and example. I
 
 ## Word API
 
-`npm run dev` and `npm run build` first generate a local snapshot of five-letter words from [Datamuse](https://www.datamuse.com/api/). Answers are selected from frequent alphabetic results but are not manually curated. Guesses are matched exactly against the generated list, not live API suggestions. The list is refreshed on each build; running the game does not contact Datamuse. The build requires network access and fails if the list cannot be generated. Datamuse says an API key will be required starting February 1, 2027; its authentication changes may require updating the generator.
+`npm run dev` and `npm run build` first generate a local snapshot of five-letter words from [Datamuse](https://www.datamuse.com/api/) and include curated One Shot synonym hints for matching answers. Standard and Hard answers are selected from frequent alphabetic results but are not manually curated. Guesses are matched exactly against the generated list, not live API suggestions. The list is refreshed on each build; running the game does not contact Datamuse. The build requires network access and fails if the list cannot be generated or has no answers with curated hints. Datamuse says an API key will be required starting February 1, 2027; its authentication changes may require updating the generator.
 
 ## GitHub Pages
 
@@ -39,12 +41,12 @@ The workflow gets the base path from GitHub Pages when it builds. After changing
 
 The site remains on GitHub Pages. Before deploying the updated frontend:
 
-1. In Cloudflare, open the D1 database bound to `wordle-api` and select **Console**. For a new database, run `worker/schema.sql`. For an existing database created before mode tracking, run `worker/add-game-mode.sql` once instead; existing results will be marked Standard.
+1. In Cloudflare, open the D1 database bound to `wordle-api` and select **Console**. For a new database, run `worker/schema.sql`. For an existing database created before mode tracking, first run `worker/add-game-mode.sql` once; existing results will be marked Standard. Then run `worker/add-one-shot.sql` for One Shot results. If mode tracking is already installed, only run `worker/add-one-shot.sql`.
 2. Open **Workers & Pages → wordle-api → Edit code**, replace the starter code with `worker/index.js`, and deploy. Keep the existing D1 binding named `DB`.
 3. Confirm the Worker URL in `src/app/use-results.js` matches the deployed Worker. The Worker allows requests from `https://wordle.nirage.co.uk` and `http://localhost:3000`; update the allowed origins if the site moves.
 4. Deploy the frontend through GitHub Pages, then sign in and test saving and retrieving a game on another device.
 
-Deploy the database change and Worker before the frontend. The updated frontend keeps results pending and reports a sync error if the Worker does not yet support game modes.
+Deploy the database change and Worker before the frontend. The updated frontend keeps results pending and reports a sync error if the Worker does not yet support One Shot.
 
 The Worker sends each Firebase ID token to Firebase's account lookup endpoint over HTTPS and checks the project and user claims before accessing that user's rows. D1 is accessible only through its Worker binding; the browser never connects directly to the database. Results are client-reported and are not cheat-proof.
 

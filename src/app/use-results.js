@@ -73,6 +73,7 @@ export default function useResults() {
         const data = await request("GET");
         if (!Array.isArray(data.results)) throw new Error("Invalid cloud history");
         if (data.modeSupport !== true) throw new Error("Results service does not support game modes");
+        if (data.oneShotSupport !== true) throw new Error("Results service does not support One Shot");
         if (!stillActive()) return;
         saveSnapshot(uid, { ...snapshot.current, results: mergeResults(data.results, snapshot.current.results) });
         while (snapshot.current.pending.length) {

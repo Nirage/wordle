@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Account from "./account";
 import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
+import { completeOneShot, createOneShotSession, ONE_SHOT_LIMIT_SECONDS, oneShotRemaining as getOneShotRemaining } from "./one-shot.mjs";
 import { getModeRecord } from "./results-storage.mjs";
 import ThemePicker from "./theme-picker";
 import useResults from "./use-results";
@@ -37,6 +38,10 @@ function pickAnswer(answers) {
   return answers[Math.floor(Math.random() * answers.length)];
 }
 
+function formatDuration(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 function Icon({ name, size = 20 }) {
   const gradientId = useId();
   const paths = {
@@ -46,6 +51,7 @@ function Icon({ name, size = 20 }) {
     delete: <><path d="M9 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L2 12l7-7Z" /><path d="m12 9 5 6m0-6-5 6" /></>,
     standard: <g stroke="none"><rect x="2" y="2" width="9" height="9" rx="1" fill="#789a7d" /><rect x="13" y="2" width="9" height="9" rx="1" fill="#d8ae6d" /><rect x="2" y="13" width="9" height="9" rx="1" fill="#aeb8ac" /><rect x="13" y="13" width="9" height="9" rx="1" fill="#789a7d" /></g>,
     "standard-flame": <path fill="#789a7d" stroke="#536e59" d={FLAME_PATH} />,
+    "one-shot": <text x="12" y="19" textAnchor="middle" fill="currentColor" stroke="none" fontSize="22" fontWeight="bold">1</text>,
     hard: <><defs><linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stopColor="#dc2626" /><stop offset="55%" stopColor="#f97316" /><stop offset="100%" stopColor="#facc15" /></linearGradient></defs><path fill={`url(#${gradientId})`} stroke="#c2410c" d={FLAME_PATH} /></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -63,7 +69,11 @@ export default function Home() {
   const [invalidGuess, setInvalidGuess] = useState(false);
   const [wordLists, setWordLists] = useState(null);
   const [dailyWord, setDailyWord] = useState(null);
+  const [oneShot, setOneShot] = useState(null);
+  const [oneShotRemaining, setOneShotRemaining] = useState(ONE_SHOT_LIMIT_SECONDS);
+  const [oneShotError, setOneShotError] = useState("");
   const guessInput = useRef(null);
+  const oneShotSettled = useRef(false);
 
   useEffect(() => {
     let timer;
@@ -91,10 +101,14 @@ export default function Home() {
         if (!response.ok) throw new Error("Word list request failed");
         const data = await response.json();
         if (!Array.isArray(data.answers) || !data.answers.length || !data.answers.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word)) ||
-            !Array.isArray(data.words) || !data.words.length || !data.words.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word))) {
+            !Array.isArray(data.words) || !data.words.length || !data.words.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word)) ||
+            !data.synonyms || typeof data.synonyms !== "object" || Array.isArray(data.synonyms) ||
+            !Object.keys(data.synonyms).length || !Object.entries(data.synonyms).every(([word, synonym]) =>
+              data.answers.includes(word) && typeof synonym === "string" && /^[a-z]+(?:[ -][a-z]+)*$/.test(synonym) &&
+              synonym.length <= 40 && !synonym.includes(word.toLowerCase()) && !word.toLowerCase().includes(synonym))) {
           throw new Error("Invalid word list");
         }
-        const lists = { answers: data.answers, words: new Set(data.words) };
+        const lists = { answers: data.answers, words: new Set(data.words), synonyms: data.synonyms };
         if (!controller.signal.aborted) {
           setWordLists(lists);
           setAnswer(pickAnswer(lists.answers));
@@ -109,12 +123,13 @@ export default function Home() {
   }, [gameNumber]);
 
   const won = guesses.at(-1) === answer && answer !== "";
-  const finished = won || guesses.length === MAX_GUESSES;
-  const lastAttempt = guesses.length === MAX_GUESSES - 1 && !finished;
-  const keyStates = getKeyStates(guesses, answer);
+  const finished = mode === "one-shot" ? Boolean(oneShot?.result) : won || guesses.length === MAX_GUESSES;
+  const lastAttempt = mode !== "one-shot" && guesses.length === MAX_GUESSES - 1 && !finished;
+  const keyStates = getKeyStates(mode === "one-shot" && oneShot ? [oneShot.clue, ...guesses] : guesses, answer);
   const wins = results.filter((result) => result.won).length;
   const standardRecord = getModeRecord(results, "standard");
   const hardRecord = getModeRecord(results, "hard");
+  const oneShotRecord = getModeRecord(results, "one-shot");
   const winRate = results.length ? Math.round((wins / results.length) * 100) : 0;
   let streak = 0;
   for (const result of results) {
@@ -122,8 +137,47 @@ export default function Home() {
     streak++;
   }
 
+  const finishOneShot = useCallback((guess, now) => {
+    if (!oneShot || oneShot.result || oneShotSettled.current || !authReady) return;
+    oneShotSettled.current = true;
+    const completed = completeOneShot(oneShot, guess, now);
+    const { result } = completed;
+    setOneShot(completed);
+    setGuesses(completed.guess ? [completed.guess] : []);
+    setCurrent("");
+    setInvalidGuess(false);
+    setMessage("");
+    setOneShotRemaining(Math.max(0, ONE_SHOT_LIMIT_SECONDS - result.elapsedSeconds));
+    addResult(result);
+  }, [oneShot, authReady, addResult]);
+
+  useEffect(() => {
+    if (mode !== "one-shot" || !oneShot || oneShot.result || !authReady) return;
+    function updateTimer() {
+      const now = Date.now();
+      const remaining = getOneShotRemaining(oneShot.startedAt, now);
+      setOneShotRemaining(remaining);
+      if (remaining === 0) finishOneShot(null, now);
+    }
+    const initialTimer = setTimeout(updateTimer, 0);
+    const timer = setInterval(updateTimer, 1000);
+    document.addEventListener("visibilitychange", updateTimer);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", updateTimer);
+    };
+  }, [mode, oneShot, authReady, finishOneShot]);
+
   const handleKey = useCallback((key) => {
     if (!answer || finished || !wordLists || !authReady) return;
+    if (mode === "one-shot") {
+      if (!oneShot) return;
+      if (Date.now() >= oneShot.startedAt + ONE_SHOT_LIMIT_SECONDS * 1000) {
+        finishOneShot(null, Date.now());
+        return;
+      }
+    }
     if (key === "BACKSPACE") {
       setCurrent((value) => invalidGuess ? "" : value.slice(0, -1));
       setInvalidGuess(false);
@@ -138,6 +192,10 @@ export default function Home() {
       if (!wordLists.words.has(current)) {
         setInvalidGuess(true);
         setMessage("That word wasn't found. Try another.");
+        return;
+      }
+      if (mode === "one-shot") {
+        finishOneShot(current, Date.now());
         return;
       }
       const hardModeError = mode === "hard" && getHardModeError(current, guesses, answer);
@@ -169,7 +227,7 @@ export default function Home() {
       setCurrent((value) => value.length < 5 ? value + key : value);
       setMessage("");
     }
-  }, [answer, current, finished, guesses, invalidGuess, wordLists, authReady, addResult, mode]);
+  }, [answer, current, finished, guesses, invalidGuess, wordLists, authReady, addResult, mode, oneShot, finishOneShot]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -186,35 +244,61 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleKey]);
 
-  function newGame() {
+  function startGame(nextMode) {
+    if (!wordLists) {
+      setAnswer("");
+      setWordStatus("loading");
+      setGameNumber((number) => number + 1);
+      return false;
+    }
+    let session = null;
+    if (nextMode === "one-shot") {
+      try {
+        session = createOneShotSession(wordLists.answers, wordLists.synonyms);
+      } catch (error) {
+        console.error("Could not start One Shot:", error);
+        setOneShotError("Could not create a One Shot clue. Please try again.");
+        return false;
+      }
+    }
+    oneShotSettled.current = false;
+    setOneShot(session);
+    setOneShotRemaining(ONE_SHOT_LIMIT_SECONDS);
+    setOneShotError("");
     setGuesses([]);
     setCurrent("");
     setMessage("");
     setInvalidGuess(false);
-    if (wordLists) {
-      setAnswer(pickAnswer(wordLists.answers));
-    } else {
-      setAnswer("");
-      setWordStatus("loading");
-      setGameNumber((number) => number + 1);
-    }
+    setAnswer(session ? session.answer : pickAnswer(wordLists.answers));
+    return true;
+  }
+
+  function newGame() {
+    startGame(mode);
+  }
+
+  function finishExpiredOneShot() {
+    if (mode !== "one-shot" || !oneShot || finished || getOneShotRemaining(oneShot.startedAt) > 0) return false;
+    finishOneShot(null, oneShot.startedAt + ONE_SHOT_LIMIT_SECONDS * 1000);
+    return true;
   }
 
   function changeMode(nextMode) {
     if (nextMode === mode) return;
-    if (!finished && (guesses.length > 0 || current) && !window.confirm("Switching modes will start a new game and discard your current guesses. Continue?")) return;
-    setMode(nextMode);
-    newGame();
+    if (finishExpiredOneShot()) return;
+    if (!finished && (guesses.length > 0 || current || (mode === "one-shot" && oneShot)) && !window.confirm("Switching modes will start a new game and discard your current guesses. Continue?")) return;
+    if (finishExpiredOneShot()) return;
+    if (startGame(nextMode)) setMode(nextMode);
   }
 
   return (
     <div className="flex min-h-screen">
       <nav aria-label="Game modes" className="sticky top-0 flex h-screen w-[52px] shrink-0 flex-col items-center gap-3 border-r border-[#dfe5da] bg-[#eef2eb] px-[3px] py-5 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4]">
         <a href="https://nirage.co.uk" aria-label="Nirage" className={`mb-3 font-[Georgia,serif] text-[26px] font-bold tracking-[-.5px] text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1] ${FOCUS_STYLES}`}>n<span className="text-[#d78c59]">.</span></a>
-        {[["standard", "Wordle"], ["hard", "Hard"]].map(([value, label]) => <button
+        {[["standard", "Wordle"], ["hard", "Hard"], ["one-shot", "One Shot"]].map(([value, label]) => <button
           key={value}
           type="button"
-          disabled={mode === value}
+          disabled={mode === value || !wordLists || !authReady}
           aria-current={mode === value ? "page" : undefined}
           aria-label={`${label} game${mode === value ? ", selected" : ""}`}
           title={`${label} game`}
@@ -255,9 +339,13 @@ export default function Home() {
 
           <section className="relative order-0 w-full rounded-[12px] border-2 border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 pt-5 shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] min-[800px]:order-none min-[641px]:px-[34px] min-[641px]:pt-[22px]" aria-label="Word game">
             <div className="flex items-end justify-between gap-2 pb-5">
-              <h2 className="font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></h2><span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] [[data-theme=dark]_&]:text-[#ffc0a6] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span>
+              <h2 className="font-[Georgia,serif] text-[29px] tracking-[-1.2px]">Make your guess<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></h2>
+              {mode === "one-shot" ? <span role="timer" aria-label="Time remaining" className="shrink-0 font-[Georgia,serif] text-[29px] text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]">{formatDuration(oneShotRemaining)}</span> : <span aria-live="polite" aria-label={`Guess ${Math.min(guesses.length + 1, MAX_GUESSES)} of ${MAX_GUESSES}${lastAttempt ? ", last attempt" : ""}`} className={`shrink-0 font-[Georgia,serif] text-[29px] ${lastAttempt ? "text-[#a55a32] [[data-theme=dark]_&]:text-[#ffc0a6] motion-safe:animate-[pulse_1.5s_ease-in-out_3]" : "text-[#69836e] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{Math.min(guesses.length + 1, MAX_GUESSES)} / {MAX_GUESSES}</span>}
             </div>
             {mode === "hard" && <p className="pb-4 text-center text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">Hard mode: reuse revealed letters and keep green letters in place.</p>}
+            {mode === "one-shot" && <p className="pb-4 text-center text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">One clue. One guess. Two minutes.</p>}
+            {mode === "one-shot" && oneShot && <p className="pb-4 text-center text-[16px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">Synonym: <strong>{oneShot.synonym}</strong></p>}
+            {oneShotError && <p role="alert" className="pb-4 text-center text-[14px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]">{oneShotError}</p>}
             <div className="-mx-2">
             <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
               <input
@@ -282,21 +370,23 @@ export default function Home() {
                 }}
               />
               <button type="submit" className="sr-only" tabIndex={-1}>Submit guess</button>
-              <div className="grid w-full gap-[6px]" role="grid" aria-label="Six guesses of five letters" onClick={() => guessInput.current?.focus()}>
-              {Array.from({ length: MAX_GUESSES }, (_, row) => {
-                const submitted = guesses[row];
-                const letters = submitted || (row === guesses.length && !finished ? current : "");
+              <div className="grid w-full gap-[6px]" role="grid" aria-label={mode === "one-shot" ? "Clue and one guess of five letters" : "Six guesses of five letters"} onClick={() => guessInput.current?.focus()}>
+              {Array.from({ length: mode === "one-shot" ? 2 : MAX_GUESSES }, (_, row) => {
+                const clueRow = mode === "one-shot" && row === 0;
+                const guessRow = mode === "one-shot" ? row - 1 : row;
+                const submitted = clueRow ? oneShot?.clue : guesses[guessRow];
+                const letters = submitted || (!clueRow && guessRow === guesses.length && !finished ? current : "");
                 const states = submitted ? evaluateGuess(submitted, answer) : [];
-                const winningRow = won && row === guesses.length - 1;
+                const winningRow = !clueRow && won && guessRow === guesses.length - 1;
                 return <div className={`grid grid-cols-5 gap-[6px] ${winningRow ? "winning-row" : ""}`} role="row" key={row}>
-                  {Array.from({ length: 5 }, (_, col) => <div role="gridcell" aria-label={`Guess ${row + 1}, letter ${col + 1}${letters[col] ? `: ${letters[col]}${states[col] ? `, ${states[col]}` : ""}` : ": empty"}`} className={`grid aspect-square place-items-center rounded-[5px] border-2 font-[Georgia,serif] text-[25px] font-bold ${lastAttempt && row === MAX_GUESSES - 1 ? "ring-1 ring-[#d99a68]" : ""} ${states[col] ? STATE_STYLES[states[col]] : letters[col] && invalidGuess && row === guesses.length ? "border-[#d7aaa5] [[data-theme=dark]_&]:border-[#555b58] bg-[#f8eeec] [[data-theme=dark]_&]:bg-[#593c3c] text-[#a66560] [[data-theme=dark]_&]:text-[#ffc0a6]" : letters[col] ? "border-[#a8bbaa] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]" : `border-[#e7ece3] [[data-theme=dark]_&]:border-[#555b58] bg-[#f8faf6] [[data-theme=dark]_&]:bg-[#414449] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] ${RAINBOW_TILE_STYLES[col]}`}`} key={col}>{letters[col] || ""}</div>)}
+                  {Array.from({ length: 5 }, (_, col) => <div role="gridcell" aria-label={`${clueRow ? "Clue" : `Guess ${guessRow + 1}`}, letter ${col + 1}${letters[col] ? `: ${letters[col]}${states[col] ? `, ${states[col]}` : ""}` : ": empty"}`} className={`grid aspect-square place-items-center rounded-[5px] border-2 font-[Georgia,serif] text-[25px] font-bold ${lastAttempt && guessRow === MAX_GUESSES - 1 ? "ring-1 ring-[#d99a68]" : ""} ${states[col] ? STATE_STYLES[states[col]] : letters[col] && invalidGuess && guessRow === guesses.length ? "border-[#d7aaa5] [[data-theme=dark]_&]:border-[#555b58] bg-[#f8eeec] [[data-theme=dark]_&]:bg-[#593c3c] text-[#a66560] [[data-theme=dark]_&]:text-[#ffc0a6]" : letters[col] ? "border-[#a8bbaa] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]" : `border-[#e7ece3] [[data-theme=dark]_&]:border-[#555b58] bg-[#f8faf6] [[data-theme=dark]_&]:bg-[#414449] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] ${RAINBOW_TILE_STYLES[col]}`}`} key={col}>{letters[col] || ""}</div>)}
                 </div>;
               })}
               </div>
             </form>
             </div>
             <div className={`flex min-h-[51px] flex-wrap items-center justify-center gap-3 py-2 text-center text-[14px] ${finished ? "text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a4afa4] [[data-theme=dark]_&]:text-[#d3dad4]"}`} aria-live="polite">
-              {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `The word was ${answer}.`}</strong><button type="button" className={`inline-flex cursor-pointer items-center gap-[5px] rounded-md border border-[#a8bbaa] px-4 py-2 font-bold text-[#536e59] motion-safe:animate-[pulse_1.5s_ease-in-out_3] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#505450] [[data-theme=rainbow]_&]:border-[#b6a4c4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] ${FOCUS_STYLES}`} onClick={newGame}>Play again <span className="motion-safe:animate-[arrow-nudge_1s_ease-in-out_3]"><Icon name="arrow" size={15} /></span></button></> : message || "Type a word and press enter"}
+              {wordStatus === "loading" ? "Loading the word list..." : wordStatus === "error" ? <><strong>Couldn&apos;t load the word list.</strong><button className={`inline-flex cursor-pointer items-center gap-[5px] font-bold text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] motion-safe:transition-colors hover:text-[#263d32] ${FOCUS_STYLES}`} onClick={newGame}>Try again <Icon name="arrow" size={15} /></button></> : finished ? <><strong>{won ? "Well played, wordsmith!" : `${oneShot?.result?.attempts === 0 && mode === "one-shot" ? "Time's up! " : ""}The word was ${answer}.`}</strong><button type="button" className={`inline-flex cursor-pointer items-center gap-[5px] rounded-md border border-[#a8bbaa] px-4 py-2 font-bold text-[#536e59] motion-safe:animate-[pulse_1.5s_ease-in-out_3] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#505450] [[data-theme=rainbow]_&]:border-[#b6a4c4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] ${FOCUS_STYLES}`} onClick={newGame}>Play again <span className="motion-safe:animate-[arrow-nudge_1s_ease-in-out_3]"><Icon name="arrow" size={15} /></span></button></> : message || "Type a word and press enter"}
             </div>
             {finished && <AnswerMeaning key={answer} word={answer} />}
             <div className="-mx-2 grid gap-[6px] pb-6 min-[641px]:-mx-[18px]" aria-label="On-screen keyboard">
@@ -320,8 +410,8 @@ export default function Home() {
               {storageError && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{syncStatus === "storage-error" ? "Your browser history could not be loaded. Restore browser storage and refresh to play." : "Your browser storage is unavailable. Results may not be saved on this device."}</p>}
               {syncStatus === "auth-error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t check your account. Refresh the page to try again.</p>}
               {syncStatus === "error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
-              <div className="grid grid-cols-2 overflow-x-auto rounded-t-[9px] border-2 border-[#e6eae1] bg-[#e6eae1] px-1.5 py-1 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236]">
-                {[["Standard", "standard-flame", standardRecord], ["Hard", "hard", hardRecord]].map(([label, icon, record], index) => <div key={label} role="img" aria-label={`${label} mode: ${record.wins} wins, ${record.losses} losses`} className={`flex min-w-0 items-center justify-center gap-0.5 ${index ? "border-l border-white [[data-theme=dark]_&]:border-[#555b58]" : ""}`}>
+              <div role="region" aria-label="Game mode records" tabIndex={0} className={`grid grid-cols-[repeat(3,minmax(78px,1fr))] overflow-x-auto rounded-t-[9px] border-2 border-[#e6eae1] bg-[#e6eae1] px-1.5 py-1 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] ${FOCUS_STYLES}`}>
+                {[["Standard", "standard-flame", standardRecord], ["Hard", "hard", hardRecord], ["One Shot", "one-shot", oneShotRecord]].map(([label, icon, record], index) => <div key={label} role="img" aria-label={`${label} mode: ${record.wins} wins, ${record.losses} losses`} className={`flex min-w-0 items-center justify-center gap-0.5 ${index ? "border-l border-white [[data-theme=dark]_&]:border-[#555b58]" : ""}`}>
                   <Icon name={icon} size={24} />
                   <div className="flex items-center">
                     <span title="Wins" className="relative z-10 grid h-7 min-w-7 place-items-center rounded-full bg-[#789a7d] px-1 text-[13px] font-bold text-white [[data-theme=dark]_&]:border-[#303236]">{record.wins}</span>
@@ -334,8 +424,8 @@ export default function Home() {
                   <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[12px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [&>th]:p-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
                   <tbody>
                     {results.length === 0 ? <tr><td className={`${TABLE_CELL_STYLES} text-center font-[Georgia,serif] italic text-[#a6b2a5] [[data-theme=dark]_&]:text-[#d3dad4]`} colSpan="2">Your story starts with a word. Play a game to see your results here. ✳</td></tr> : results.map((result, index) => <tr key={result.id}>
-                      <td className={TABLE_CELL_STYLES}><div className="flex items-center gap-2"><span className="shrink-0" role="img" aria-label={`${result.mode === "hard" ? "Hard" : "Standard"} mode`}><Icon name={result.mode === "hard" ? "hard" : "standard-flame"} size={32} /></span><div><strong className="block tracking-[.5px] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]">#{String(results.length - index).padStart(3, "0")} &middot; {result.word}</strong><span className="block">{new Date(result.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span></div></div></td>
-                      <td className={TABLE_CELL_STYLES}><span className={`font-bold ${result.won ? "text-[#65866b] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a88368] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{result.won ? "Won" : "Not quite"}</span><span className="block">{result.won ? `${result.attempts} / 6 guesses` : "—"}</span></td>
+                      <td className={TABLE_CELL_STYLES}><div className="flex items-center gap-2"><span className="shrink-0" role="img" aria-label={`${result.mode === "one-shot" ? "One Shot" : result.mode === "hard" ? "Hard" : "Standard"} mode`}><Icon name={result.mode === "one-shot" ? "one-shot" : result.mode === "hard" ? "hard" : "standard-flame"} size={32} /></span><div><strong className="block tracking-[.5px] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]">#{String(results.length - index).padStart(3, "0")} &middot; {result.word}</strong><span className="block">{new Date(result.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span></div></div></td>
+                      <td className={TABLE_CELL_STYLES}><span className={`font-bold ${result.won ? "text-[#65866b] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a88368] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{result.won ? "Won" : "Not quite"}</span><span className="block">{result.mode === "one-shot" ? formatDuration(result.elapsedSeconds) : result.won ? `${result.attempts} / 6 guesses` : "—"}</span></td>
                     </tr>)}
                   </tbody>
                 </table>

@@ -7,8 +7,12 @@ function isResult(result) {
     !Number.isNaN(Date.parse(result.date)) && new Date(result.date).toISOString() === result.date &&
     typeof result.word === "string" && /^[A-Z]{5}$/.test(result.word) &&
     typeof result.won === "boolean" && Number.isInteger(result.attempts) &&
-    result.attempts >= 1 && result.attempts <= 6 && (result.won || result.attempts === 6) &&
-    (result.mode === undefined || result.mode === "standard" || result.mode === "hard");
+    (result.mode === "one-shot"
+      ? Number.isInteger(result.elapsedSeconds) && result.elapsedSeconds >= 0 &&
+        ((result.attempts === 0 && !result.won && result.elapsedSeconds === 120) ||
+         (result.attempts === 1 && result.elapsedSeconds < 120))
+      : (result.mode === undefined || result.mode === "standard" || result.mode === "hard") &&
+        result.attempts >= 1 && result.attempts <= 6 && (result.won || result.attempts === 6));
 }
 
 async function getUserId(request) {
@@ -61,8 +65,15 @@ const worker = {
       const userId = await getUserId(request);
       if (!userId) return reply({ error: "Sign in required" }, 401);
       if (request.method === "GET") {
-        const rows = await env.DB.prepare("SELECT id, date, word, won, attempts, mode FROM game_results WHERE user_id = ? ORDER BY date DESC, id DESC").bind(userId).all();
-        return reply({ modeSupport: true, results: rows.results.map((row) => ({ ...row, won: Boolean(row.won) })) });
+        const [rows, oneShotRows] = await Promise.all([
+          env.DB.prepare("SELECT id, date, word, won, attempts, mode FROM game_results WHERE user_id = ? ORDER BY date DESC, id DESC").bind(userId).all(),
+          env.DB.prepare("SELECT id, date, word, won, attempts, elapsed_seconds FROM one_shot_results WHERE user_id = ? ORDER BY date DESC, id DESC").bind(userId).all(),
+        ]);
+        const results = [
+          ...rows.results.map((row) => ({ ...row, won: Boolean(row.won) })),
+          ...oneShotRows.results.map(({ elapsed_seconds, ...row }) => ({ ...row, won: Boolean(row.won), mode: "one-shot", elapsedSeconds: elapsed_seconds })),
+        ].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        return reply({ modeSupport: true, oneShotSupport: true, results });
       }
 
       const body = await request.text();
@@ -76,8 +87,10 @@ const worker = {
       if (!Array.isArray(data?.results) || data.results.length < 1 || data.results.length > 100 || !data.results.every(isResult)) {
         return reply({ error: "Invalid results" }, 400);
       }
-      await env.DB.batch(data.results.map((result) =>
-        env.DB.prepare("INSERT INTO game_results (user_id, id, date, word, won, attempts, mode) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, id) DO NOTHING")
+      await env.DB.batch(data.results.map((result) => result.mode === "one-shot"
+        ? env.DB.prepare("INSERT INTO one_shot_results (user_id, id, date, word, won, attempts, elapsed_seconds) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, id) DO NOTHING")
+          .bind(userId, result.id, result.date, result.word, result.won ? 1 : 0, result.attempts, result.elapsedSeconds)
+        : env.DB.prepare("INSERT INTO game_results (user_id, id, date, word, won, attempts, mode) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, id) DO NOTHING")
           .bind(userId, result.id, result.date, result.word, result.won ? 1 : 0, result.attempts, result.mode ?? "standard")));
       return reply({ saved: data.results.length });
     } catch (error) {

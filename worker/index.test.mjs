@@ -13,18 +13,20 @@ function database() {
   return {
     prepare(sql) {
       return { bind(...args) {
+        const oneShot = sql.includes("one_shot_results");
         return {
           args,
           sql,
-          all: async () => ({ results: [...rows.values()].filter((row) => row.user_id === args[0]).map(({ user_id, ...row }) => row) }),
+          all: async () => ({ results: [...rows.values()].filter((row) => row.user_id === args[0] && (row.table === "one-shot") === oneShot).map(({ user_id, table, ...row }) => row) }),
         };
       } };
     },
     async batch(statements) {
-      for (const { args } of statements) {
-        const [user_id, id, date, word, won, attempts, mode] = args;
-        const key = `${user_id}:${id}`;
-        if (!rows.has(key)) rows.set(key, { user_id, id, date, word, won, attempts, mode });
+      for (const { args, sql } of statements) {
+        const [user_id, id, date, word, won, attempts, value] = args;
+        const table = sql.includes("one_shot_results") ? "one-shot" : "game";
+        const key = `${table}:${user_id}:${id}`;
+        if (!rows.has(key)) rows.set(key, { table, user_id, id, date, word, won, attempts, ...(table === "one-shot" ? { elapsed_seconds: value } : { mode: value }) });
       }
     },
   };
@@ -46,16 +48,21 @@ test("syncs results only for the verified user and handles retries idempotently"
     const result = { id: "one", date: "2026-12-17T12:00:00.000Z", word: "APPLE", won: true, attempts: 3, mode: "hard" };
     const legacy = { ...result, id: "two" };
     delete legacy.mode;
-    assert.equal((await worker.fetch(request("alice", "POST", { results: [result, legacy] }), { DB: db })).status, 200);
+    const oneShot = { id: "three", date: "2026-12-17T12:01:00.000Z", word: "APPLE", won: true, attempts: 1, mode: "one-shot", elapsedSeconds: 37 };
+    const timeout = { ...oneShot, id: "four", won: false, attempts: 0, elapsedSeconds: 120 };
+    assert.equal((await worker.fetch(request("alice", "POST", { results: [result, legacy, oneShot, timeout] }), { DB: db })).status, 200);
     await worker.fetch(request("alice", "POST", { results: [result] }), { DB: db });
     const alice = await worker.fetch(request("alice", "GET"), { DB: db });
     assert.equal(alice.headers.get("Access-Control-Allow-Origin"), "https://wordle.nirage.co.uk");
     const data = await alice.json();
     assert.equal(data.modeSupport, true);
-    assert.deepEqual(data.results, [result, { ...legacy, mode: "standard" }]);
+    assert.equal(data.oneShotSupport, true);
+    assert.deepEqual(data.results, [oneShot, timeout, { ...legacy, mode: "standard" }, result]);
     assert.deepEqual((await (await worker.fetch(request("bob", "GET"), { DB: db })).json()).results, []);
     assert.equal((await worker.fetch(request("alice", "POST", { results: [{ ...result, won: false }] }), { DB: db })).status, 400);
     assert.equal((await worker.fetch(request("alice", "POST", { results: [{ ...result, mode: "unknown" }] }), { DB: db })).status, 400);
+    assert.equal((await worker.fetch(request("alice", "POST", { results: [{ ...timeout, elapsedSeconds: 119 }] }), { DB: db })).status, 400);
+    assert.equal((await worker.fetch(request("alice", "POST", { results: [{ ...oneShot, elapsedSeconds: 120 }] }), { DB: db })).status, 400);
   } finally {
     globalThis.fetch = originalFetch;
   }
