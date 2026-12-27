@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GUEST_KEY, IMPORT_KEY, getModeRecord, loadResults, mergeResults } from "./results-storage.mjs";
+import { GUEST_KEY, IMPORT_KEY, getModeRecord, loadResults, matchesResultMode, mergeResults } from "./results-storage.mjs";
 
 function storage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -41,6 +41,15 @@ test("counts results separately by mode, including legacy games as standard", ()
   assert.deepEqual(getModeRecord(results, "standard"), { wins: 1, losses: 1 });
   assert.deepEqual(getModeRecord(results, "hard"), { wins: 2, losses: 1 });
   assert.deepEqual(getModeRecord([], "hard"), { wins: 0, losses: 0 });
+});
+
+test("filters history by mode, including legacy results as standard", () => {
+  const results = [{ id: "legacy" }, { id: "standard", mode: "standard" }, { id: "hard", mode: "hard" }, { id: "one", mode: "one-shot" }];
+  const ids = (mode) => results.filter((result) => matchesResultMode(result, mode)).map((result) => result.id);
+  assert.deepEqual(ids(null), ["legacy", "standard", "hard", "one"]);
+  assert.deepEqual(ids("standard"), ["legacy", "standard"]);
+  assert.deepEqual(ids("hard"), ["hard"]);
+  assert.deepEqual(ids("one-shot"), ["one"]);
 });
 
 test("retains a known mode when merging an older copy of a result", () => {

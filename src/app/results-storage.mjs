@@ -12,8 +12,12 @@ export function mergeResults(...lists) {
   return [...results.values()].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 }
 
+export function matchesResultMode(result, mode) {
+  return mode === null || result.mode === mode || (mode === "standard" && result.mode === undefined);
+}
+
 export function getModeRecord(results, mode) {
-  const games = results.filter((result) => result.mode === mode || (mode === "standard" && result.mode === undefined));
+  const games = results.filter((result) => matchesResultMode(result, mode));
   const wins = games.filter((result) => result.won).length;
   return { wins, losses: games.length - wins };
 }

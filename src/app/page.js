@@ -6,7 +6,7 @@ import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
 import { getModePath, getPathMode } from "./mode-routes.mjs";
 import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
-import { getModeRecord } from "./results-storage.mjs";
+import { getModeRecord, matchesResultMode } from "./results-storage.mjs";
 import ThemePicker from "./theme-picker";
 import useResults from "./use-results";
 import { evaluateGuess, getHardModeError, getKeyStates } from "./words.mjs";
@@ -63,6 +63,7 @@ export default function Home({ initialMode = "standard" }) {
   const [guesses, setGuesses] = useState([]);
   const [current, setCurrent] = useState("");
   const [mode, setMode] = useState(initialMode);
+  const [historyMode, setHistoryMode] = useState(null);
   const { results, addResult, storageError, syncStatus, retrySync, authReady, signedIn } = useResults();
   const [message, setMessage] = useState("");
   const [wordStatus, setWordStatus] = useState("loading");
@@ -131,6 +132,9 @@ export default function Home({ initialMode = "standard" }) {
   const standardRecord = getModeRecord(results, "standard");
   const hardRecord = getModeRecord(results, "hard");
   const oneShotRecord = getModeRecord(results, "one-shot");
+  const visibleResults = results.map((result, index) => ({ result, number: results.length - index }))
+    .filter(({ result }) => matchesResultMode(result, historyMode));
+  const historyModeLabel = historyMode === "one-shot" ? "One Shot" : historyMode === "hard" ? "Hard" : "Standard";
   const winRate = results.length ? Math.round((wins / results.length) * 100) : 0;
   let streak = 0;
   for (const result of results) {
@@ -379,7 +383,7 @@ export default function Home({ initialMode = "standard" }) {
             {mode === "hard" && <p className="pb-4 text-center text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">Hard mode: reuse revealed letters and keep green letters in place.</p>}
             {mode === "one-shot" && <p className="pb-4 text-center text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">One clue. One guess. Two minutes.</p>}
             {mode === "one-shot" && oneShot && <p className="pb-4 text-center text-[16px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">Synonym: <strong>{oneShot.synonym}</strong></p>}
-            {oneShotError && <p role="alert" className="pb-4 text-center text-[14px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]">{oneShotError}</p>}
+            {oneShotError && <p role="alert" className="pb-4 text-center text-[14px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]">{oneShotError}{mode === "one-shot" && !oneShot && wordLists && authReady && <> <button type="button" className={`cursor-pointer font-bold underline ${FOCUS_STYLES}`} onClick={newGame}>Try again</button></>}</p>}
             <div className="-mx-2">
             <form className="relative mx-auto w-full max-w-[310px] rounded-[5px] focus-within:ring-2 focus-within:ring-[#a8bbaa] focus-within:ring-offset-4 min-[1001px]:max-w-[300px]" onSubmit={(event) => { event.preventDefault(); handleKey("ENTER"); }}>
               <input
@@ -444,21 +448,23 @@ export default function Home({ initialMode = "standard" }) {
               {storageError && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{syncStatus === "storage-error" ? "Your browser history could not be loaded. Restore browser storage and refresh to play." : "Your browser storage is unavailable. Results may not be saved on this device."}</p>}
               {syncStatus === "auth-error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t check your account. Refresh the page to try again.</p>}
               {syncStatus === "error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
+              {historyMode && <p className="mb-2 flex items-center justify-between gap-2 text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]"><span>Showing {historyModeLabel} games</span><button type="button" className={`cursor-pointer font-bold underline ${FOCUS_STYLES}`} onClick={() => setHistoryMode(null)}>Show all</button></p>}
+              <p className="sr-only" aria-live="polite">{historyMode ? `${historyModeLabel} games` : "All games"}: {visibleResults.length} shown.</p>
               <div role="region" aria-label="Game mode records" tabIndex={0} className={`grid grid-cols-[repeat(3,minmax(78px,1fr))] overflow-x-auto rounded-t-[9px] border-2 border-[#e6eae1] bg-[#e6eae1] px-1.5 py-1 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] ${FOCUS_STYLES}`}>
-                {[["Standard", "standard-flame", standardRecord], ["Hard", "hard", hardRecord], ["One Shot", "one-shot", oneShotRecord]].map(([label, icon, record], index) => <div key={label} role="img" aria-label={`${label} mode: ${record.wins} wins, ${record.losses} losses`} className={`flex min-w-0 items-center justify-center gap-0.5 ${index ? "border-l border-white [[data-theme=dark]_&]:border-[#555b58]" : ""}`}>
+                {[["Standard", "standard", "standard-flame", standardRecord], ["Hard", "hard", "hard", hardRecord], ["One Shot", "one-shot", "one-shot", oneShotRecord]].map(([label, value, icon, record], index) => <button key={value} type="button" aria-pressed={historyMode === value} aria-controls="game-history" aria-label={`Filter ${label} games: ${record.wins} wins, ${record.losses} losses`} title={`Filter ${label} games`} onClick={() => setHistoryMode((selected) => selected === value ? null : value)} className={`flex min-w-0 cursor-pointer items-center justify-center gap-0.5 py-1 motion-safe:transition-colors hover:bg-white/60 [[data-theme=dark]_&]:hover:bg-[#414449] ${FOCUS_STYLES} ${historyMode === value ? "bg-white ring-2 ring-inset ring-[#789a7d] [[data-theme=dark]_&]:bg-[#414449]" : ""} ${index ? "border-l border-white [[data-theme=dark]_&]:border-[#555b58]" : ""}`}>
                   <Icon name={icon} size={24} />
-                  <div className="flex items-center">
+                  <span className="flex items-center">
                     <span title="Wins" className="relative z-10 grid h-7 min-w-7 place-items-center rounded-full bg-[#789a7d] px-1 text-[13px] font-bold text-white [[data-theme=dark]_&]:border-[#303236]">{record.wins}</span>
                     <span title="Losses" className="-ml-1 grid h-7 min-w-7 place-items-center rounded-full bg-white px-1 text-[13px] font-bold text-[#263d32] [[data-theme=dark]_&]:border-[#303236]">{record.losses}</span>
-                  </div>
-                </div>)}
+                  </span>
+                </button>)}
               </div>
               <div className={`max-h-[495px] overflow-auto ${TABLE_CONTAINER_STYLES} rounded-t-none border-t-0 ${FOCUS_STYLES}`} tabIndex={0} role="region" aria-label="Scrollable game history">
-                <table className="w-full border-collapse text-left">
+                <table id="game-history" className="w-full border-collapse text-left">
                   <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[12px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [&>th]:p-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
                   <tbody>
-                    {results.length === 0 ? <tr><td className={`${TABLE_CELL_STYLES} text-center font-[Georgia,serif] italic text-[#a6b2a5] [[data-theme=dark]_&]:text-[#d3dad4]`} colSpan="2">Your story starts with a word. Play a game to see your results here. ✳</td></tr> : results.map((result, index) => <tr key={result.id}>
-                      <td className={TABLE_CELL_STYLES}><div className="flex items-center gap-2"><span className="shrink-0" role="img" aria-label={`${result.mode === "one-shot" ? "One Shot" : result.mode === "hard" ? "Hard" : "Standard"} mode`}><Icon name={result.mode === "one-shot" ? "one-shot" : result.mode === "hard" ? "hard" : "standard-flame"} size={32} /></span><div><strong className="block tracking-[.5px] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]">#{String(results.length - index).padStart(3, "0")} &middot; {result.word}</strong><span className="block">{new Date(result.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span></div></div></td>
+                    {visibleResults.length === 0 ? <tr><td className={`${TABLE_CELL_STYLES} text-center font-[Georgia,serif] italic text-[#a6b2a5] [[data-theme=dark]_&]:text-[#d3dad4]`} colSpan="2">{historyMode ? `No ${historyModeLabel} games yet.` : "Your story starts with a word. Play a game to see your results here. ✳"}</td></tr> : visibleResults.map(({ result, number }) => <tr key={result.id}>
+                      <td className={TABLE_CELL_STYLES}><div className="flex items-center gap-2"><span className="shrink-0" role="img" aria-label={`${result.mode === "one-shot" ? "One Shot" : result.mode === "hard" ? "Hard" : "Standard"} mode`}><Icon name={result.mode === "one-shot" ? "one-shot" : result.mode === "hard" ? "hard" : "standard-flame"} size={32} /></span><div><strong className="block tracking-[.5px] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]">#{String(number).padStart(3, "0")} &middot; {result.word}</strong><span className="block">{new Date(result.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span></div></div></td>
                       <td className={TABLE_CELL_STYLES}><span className={`font-bold ${result.won ? "text-[#65866b] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a88368] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{result.won ? "Won" : "Not quite"}</span><span className="block">{result.mode === "one-shot" ? formatDuration(result.elapsedSeconds) : result.won ? `${result.attempts} / 6 guesses` : "—"}</span></td>
                     </tr>)}
                   </tbody>
