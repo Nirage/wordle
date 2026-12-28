@@ -15,7 +15,7 @@ Select **1** for One Shot. A pre-filled clue reveals exactly one green letter an
 
 Each mode has a shareable route: `/` for Standard, `/hard/` for Hard, and `/one-shot/` for One Shot. On a GitHub Pages repository site, these routes follow the repository base path. Opening or reloading a route starts a new game; saved results are unchanged.
 
-Use the **Theme** toggle in the footer to choose White, Dark gray, Rainbow, or the Minecraft-inspired block world. The block-world landscape and icon are original artwork, not official Minecraft assets. Your choice is saved in this browser when storage is available.
+Use the **Theme** toggle in the footer to choose White, Dark gray, Rainbow, Minecraft-inspired block world, or Stick War Saga-inspired strategy. The illustrated landscapes and icons are original artwork, not official game assets. Your choice is saved in this browser when storage is available.
 
 After a game, the app looks up the answer's definitions and parts of speech from the [Free Dictionary API](https://dictionaryapi.dev/), with source and licence links shown alongside them. The lookup sends the answer to that service; definitions may be unavailable or unsuitable for children.
 

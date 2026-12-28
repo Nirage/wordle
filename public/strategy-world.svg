@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <clipPath id="moon">
+      <circle cx="1010" cy="135" r="440"/>
+    </clipPath>
+  </defs>
+  <rect width="1440" height="1000" fill="#d7c4a2"/>
+  <circle cx="1010" cy="135" r="440" fill="#eed8a0"/>
+  <g clip-path="url(#moon)">
+    <path d="M715 10c60 15 91 56 70 95-23 42-88 40-130 19-28-14-40-40-27-67 15-31 50-52 87-47zm379 170c80-24 150 1 152 51 3 55-75 87-142 70-56-14-66-54-43-88 8-12 19-24 33-33zm257-158c62 4 104 32 98 72-7 42-66 59-117 41-43-15-57-52-33-80 13-16 31-28 52-33z" fill="#e5c992" opacity=".48"/>
+    <g fill="#d9b982" opacity=".65">
+      <ellipse cx="675" cy="150" rx="53" ry="36"/>
+      <ellipse cx="890" cy="82" rx="77" ry="53"/>
+      <ellipse cx="1105" cy="281" rx="62" ry="42"/>
+      <ellipse cx="1326" cy="146" rx="96" ry="64"/>
+      <ellipse cx="819" cy="314" rx="30" ry="21"/>
+      <ellipse cx="1184" cy="59" rx="27" ry="19"/>
+    </g>
+    <g fill="#f3e0af">
+      <ellipse cx="684" cy="142" rx="42" ry="27"/>
+      <ellipse cx="903" cy="70" rx="62" ry="42"/>
+      <ellipse cx="1115" cy="271" rx="49" ry="31"/>
+      <ellipse cx="1341" cy="132" rx="78" ry="51"/>
+      <ellipse cx="824" cy="309" rx="22" ry="15"/>
+      <ellipse cx="1189" cy="54" rx="19" ry="13"/>
+    </g>
+    <g fill="#dfc18d" opacity=".65">
+      <circle cx="757" cy="216" r="11"/>
+      <circle cx="1018" cy="160" r="15"/>
+      <circle cx="1268" cy="309" r="13"/>
+      <circle cx="958" cy="261" r="8"/>
+      <circle cx="1382" cy="268" r="10"/>
+    </g>
+  </g>
+  <path d="M0 620 195 350l142 194 155-267 193 319 159-247 164 203 139-202 293 270v380H0z" fill="#a29683"/>
+  <path d="M0 698 173 510l179 206 222-253 179 226 179-194 211 220 145-160 152 160v285H0z" fill="#80796d"/>
+  <path d="M0 782c199-80 338-54 508-6 164 46 323-34 507-23 160 10 268 53 425 16v231H0z" fill="#625d55"/>
+  <g fill="#4a4943">
+    <path d="M90 719V488h35v-45h33v45h35v-45h33v45h34v231z"/>
+    <path d="M30 719V583h30v-34h32v34h30v136zm205 0V583h30v-34h32v34h30v136z"/>
+    <path d="M1154 759V563h32v-40h30v40h32v-40h30v40h32v196z"/>
+  </g>
+  <g fill="#d0a45f">
+    <path d="M163 566h24v42h-24zm43 0h24v42h-24zm1024 48h22v39h-22z"/>
+    <path d="M177 488v-78h5v78zm5-78h48v30h-48z"/>
+  </g>
+  <path d="M0 883c262-38 389 46 643 10s492-78 797-24v131H0z" fill="#4c4a43"/>
+</svg>
