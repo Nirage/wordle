@@ -103,14 +103,17 @@ export default function Home({ initialMode = "standard" }) {
         if (!response.ok) throw new Error("Word list request failed");
         const data = await response.json();
         if (!Array.isArray(data.answers) || !data.answers.length || !data.answers.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word)) ||
-            !Array.isArray(data.words) || !data.words.length || !data.words.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word)) ||
-            !data.synonyms || typeof data.synonyms !== "object" || Array.isArray(data.synonyms) ||
+            !Array.isArray(data.words) || !data.words.length || !data.words.every((word) => typeof word === "string" && /^[A-Z]{5}$/.test(word))) {
+          throw new Error("Invalid word list");
+        }
+        const words = new Set(data.words);
+        if (!data.synonyms || typeof data.synonyms !== "object" || Array.isArray(data.synonyms) ||
             !Object.keys(data.synonyms).length || !Object.entries(data.synonyms).every(([word, synonym]) =>
-              data.answers.includes(word) && typeof synonym === "string" && /^[a-z]+(?:[ -][a-z]+)*$/.test(synonym) &&
+              words.has(word) && typeof synonym === "string" && /^[a-z]+(?:[ -][a-z]+)*$/.test(synonym) &&
               synonym.length <= 40 && !synonym.includes(word.toLowerCase()) && !word.toLowerCase().includes(synonym))) {
           throw new Error("Invalid word list");
         }
-        const lists = { answers: data.answers, words: new Set(data.words), clueWords: data.words, synonyms: data.synonyms };
+        const lists = { answers: data.answers, words, clueWords: data.words, synonyms: data.synonyms };
         if (!controller.signal.aborted) {
           setWordLists(lists);
           setAnswer(pickAnswer(lists.answers));
@@ -259,7 +262,7 @@ export default function Home({ initialMode = "standard" }) {
     let session = null;
     if (nextMode === "one-shot") {
       try {
-        session = createOneShotSession(wordLists.answers, wordLists.synonyms, Date.now(), Math.random, wordLists.clueWords);
+        session = createOneShotSession(Object.keys(wordLists.synonyms), wordLists.synonyms, Date.now(), Math.random, wordLists.clueWords);
       } catch (error) {
         console.error("Could not start One Shot:", error);
         setOneShotError("Could not create a One Shot clue. Please try again.");

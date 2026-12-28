@@ -3,7 +3,7 @@ import { fetchWordLists } from "../src/app/datamuse.mjs";
 import { getOneShotSynonyms } from "../src/app/one-shot-synonyms.mjs";
 
 const lists = await fetchWordLists();
-lists.synonyms = getOneShotSynonyms(lists.answers);
+lists.synonyms = getOneShotSynonyms(lists.words);
 await mkdir("public", { recursive: true });
 await writeFile("public/words.json.tmp", JSON.stringify(lists));
 await rename("public/words.json.tmp", "public/words.json");

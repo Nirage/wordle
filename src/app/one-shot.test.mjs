@@ -1,12 +1,31 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { completeOneShot, createOneShotSession, getOneShotClue, oneShotElapsed, oneShotRemaining } from "./one-shot.mjs";
-import { getOneShotSynonyms } from "./one-shot-synonyms.mjs";
+import { getOneShotSynonyms, ONE_SHOT_SYNONYMS } from "./one-shot-synonyms.mjs";
 import { evaluateGuess } from "./words.mjs";
 
 test("the snapshot includes curated hints only for available answers", () => {
   assert.deepEqual(getOneShotSynonyms(["ANGRY", "APPLE"]), { ANGRY: "furious" });
   assert.throws(() => getOneShotSynonyms(["APPLE"]), /No curated One Shot synonyms/);
+});
+
+test("the expanded hint list has at least 1,000 additional valid entries", () => {
+  const entries = Object.entries(ONE_SHOT_SYNONYMS);
+  assert.ok(entries.length >= 1093);
+  for (const [word, synonym] of entries) {
+    assert.match(word, /^[A-Z]{5}$/);
+    assert.match(synonym, /^[a-z]+(?:[ -][a-z]+)*$/);
+    assert.ok(synonym.length <= 40);
+    assert.ok(!synonym.includes(word.toLowerCase()) && !word.toLowerCase().includes(synonym));
+  }
+});
+
+test("a valid guess word can be used as a One Shot answer outside the standard answer list", () => {
+  const synonyms = getOneShotSynonyms(["BRAVE", "AMBRE"]);
+  const session = createOneShotSession(Object.keys(synonyms), synonyms, 1000, () => 0, ["AMBRE"]);
+  assert.equal(session.answer, "BRAVE");
+  assert.equal(session.clue, "AMBRE");
+  assert.equal(session.synonym, "courageous");
 });
 
 test("clues reveal exactly one correct and three misplaced letters", () => {
