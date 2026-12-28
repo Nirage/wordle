@@ -9,17 +9,18 @@ test("the snapshot includes curated hints only for available answers", () => {
   assert.throws(() => getOneShotSynonyms(["APPLE"]), /No curated One Shot synonyms/);
 });
 
-test("clues reveal exactly one correct and one misplaced letter", () => {
-  const clue = getOneShotClue("APPLE", ["APPLE", "AMBLE", "BREAD", "STONE", "PLANE", "ACRES"]);
+test("clues reveal exactly one correct and three misplaced letters", () => {
+  const clue = getOneShotClue("APPLE", ["APPLE", "AMBLE", "BREAD", "STONE", "ALERT", "PUPPY", "PAPAS", "PLEAT", "PLANE"]);
   const states = evaluateGuess(clue, "APPLE");
   assert.equal(states.filter((state) => state === "correct").length, 1);
-  assert.equal(states.filter((state) => state === "present").length, 1);
-  assert.equal(clue, "ACRES");
-  assert.equal(getOneShotClue("APPLE", ["APPLE", "AMBLE", "BREAD", "STONE", "PLANE"]), null);
+  assert.equal(states.filter((state) => state === "present").length, 3);
+  assert.equal(clue, "PLANE");
+  assert.equal(getOneShotClue("APPLE", ["APPLE", "AMBLE", "BREAD", "STONE", "ALERT", "PUPPY", "PAPAS", "PLEAT"]), null);
+  assert.equal(getOneShotClue("APPLE", ["PUPAL"]), "PUPAL");
 });
 
 test("the countdown expires at two minutes", () => {
-  const session = createOneShotSession(["APPLE", "STONE", "ACRES", "ABOUT"], { APPLE: "fruit" }, 1000, () => 0);
+  const session = createOneShotSession(["APPLE", "STONE", "PLANE"], { APPLE: "fruit" }, 1000, () => 0);
   assert.equal(session.synonym, "fruit");
   assert.equal(oneShotElapsed(session.startedAt, 1000), 0);
   assert.equal(oneShotElapsed(session.startedAt, 120999), 119);
@@ -29,20 +30,28 @@ test("the countdown expires at two minutes", () => {
   assert.equal(oneShotRemaining(session.startedAt, 121000), 0);
   assert.throws(() => createOneShotSession(["APPLE"], { APPLE: "fruit" }, 1000, () => 0), /No suitable One Shot clue/);
   assert.throws(() => createOneShotSession(["APPLE"], {}, 1000, () => 0), /No One Shot synonym/);
-  const eligible = createOneShotSession(["APPLE", "STONE", "ABOUT"], { STONE: "rock" }, 1000, () => 0);
+  const eligible = createOneShotSession(["STONE", "ETHOS"], { STONE: "rock" }, 1000, () => 0);
   assert.equal(eligible.answer, "STONE");
   assert.equal(eligible.synonym, "rock");
 });
 
 test("skips answers without a suitable clue", () => {
-  const session = createOneShotSession(["APPLE", "STONE", "ACRES"], { APPLE: "fruit", STONE: "rock" }, 1000, () => 0.9);
+  const session = createOneShotSession(["APPLE", "STONE", "PLANE"], { APPLE: "fruit", STONE: "rock" }, 1000, () => 0.9);
   assert.equal(session.answer, "APPLE");
-  assert.equal(session.clue, "ACRES");
+  assert.equal(session.clue, "PLANE");
   assert.throws(() => createOneShotSession(["APPLE", "STONE"], { APPLE: "fruit", STONE: "rock" }, 1000, () => 0), /No suitable One Shot clue/);
 });
 
+test("uses valid guess words when the answer list lacks a suitable clue", () => {
+  const session = createOneShotSession(["STONE", "APPLE"], { STONE: "rock" }, 1000, () => 0, ["ETHOS"]);
+  assert.equal(session.answer, "STONE");
+  assert.equal(session.clue, "ETHOS");
+  const preferred = createOneShotSession(["APPLE", "PLANE"], { APPLE: "fruit" }, 1000, () => 0, ["PUPAL"]);
+  assert.equal(preferred.clue, "PLANE");
+});
+
 test("records wins, misses and expired guesses with their elapsed times", () => {
-  const session = createOneShotSession(["APPLE", "STONE", "ACRES"], { APPLE: "fruit" }, 1000, () => 0);
+  const session = createOneShotSession(["APPLE", "STONE", "PLANE"], { APPLE: "fruit" }, 1000, () => 0);
   const win = completeOneShot(session, "APPLE", 42500);
   assert.equal(win.result.won, true);
   assert.equal(win.result.attempts, 1);

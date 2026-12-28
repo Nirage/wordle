@@ -110,7 +110,7 @@ export default function Home({ initialMode = "standard" }) {
               synonym.length <= 40 && !synonym.includes(word.toLowerCase()) && !word.toLowerCase().includes(synonym))) {
           throw new Error("Invalid word list");
         }
-        const lists = { answers: data.answers, words: new Set(data.words), synonyms: data.synonyms };
+        const lists = { answers: data.answers, words: new Set(data.words), clueWords: data.words, synonyms: data.synonyms };
         if (!controller.signal.aborted) {
           setWordLists(lists);
           setAnswer(pickAnswer(lists.answers));
@@ -259,7 +259,7 @@ export default function Home({ initialMode = "standard" }) {
     let session = null;
     if (nextMode === "one-shot") {
       try {
-        session = createOneShotSession(wordLists.answers, wordLists.synonyms);
+        session = createOneShotSession(wordLists.answers, wordLists.synonyms, Date.now(), Math.random, wordLists.clueWords);
       } catch (error) {
         console.error("Could not start One Shot:", error);
         setOneShotError("Could not create a One Shot clue. Please try again.");

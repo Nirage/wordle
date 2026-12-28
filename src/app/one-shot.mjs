@@ -9,19 +9,20 @@ export function getOneShotClue(answer, words, start = 0) {
     const states = evaluateGuess(word, answer);
     const correct = states.filter((state) => state === "correct").length;
     const present = states.filter((state) => state === "present").length;
-    if (correct === 1 && present === 1) return word;
+    if (correct === 1 && present === 3) return word;
   }
   return null;
 }
 
-export function createOneShotSession(answers, synonyms, now = Date.now(), random = Math.random) {
+export function createOneShotSession(answers, synonyms, now = Date.now(), random = Math.random, clueWords = answers) {
   const eligible = answers.filter((answer) => synonyms[answer]);
   if (!eligible.length) throw new Error("No One Shot synonym is available.");
   const start = Math.floor(random() * eligible.length);
-  const clueStart = Math.floor(random() * answers.length);
+  const clueStart = random();
   for (let offset = 0; offset < eligible.length; offset++) {
     const answer = eligible[(start + offset) % eligible.length];
-    const clue = getOneShotClue(answer, answers, clueStart);
+    const clue = getOneShotClue(answer, answers, Math.floor(clueStart * answers.length)) ||
+      getOneShotClue(answer, clueWords, Math.floor(clueStart * clueWords.length));
     if (clue) return { id: `${now}-${random().toString(36).slice(2)}`, answer, clue, synonym: synonyms[answer], startedAt: now };
   }
   throw new Error("No suitable One Shot clue is available.");
