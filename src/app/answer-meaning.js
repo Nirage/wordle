@@ -18,7 +18,7 @@ export default function AnswerMeaning({ word }) {
   }, [word, attempt]);
 
   return (
-    <section aria-label={`Meaning of ${word}`} className="mb-4 rounded-lg bg-[#f1f5ee] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#e1ebc3] [[data-theme=strategy]_&]:bg-[#e8d9bf] px-4 py-3 text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">
+    <section aria-label={`Meaning of ${word}`} className="mb-4 rounded-lg bg-[#f1f5ee] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#e1ebc3] [[data-theme=strategy]_&]:bg-[#e8d9bf] [[data-theme=shure]_&]:bg-[#e4efd8] px-4 py-3 text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=shure]_&]:text-[#354736]">
       <div aria-live="polite">
         <h3 className="font-[Georgia,serif] text-[16px] text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1]">{word.toLowerCase()}</h3>
         {lookup.status === "loading" && <p className="mt-1 text-[16px]">Looking up the meaning...</p>}
