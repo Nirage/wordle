@@ -6,6 +6,7 @@ import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
 import Footer from "./footer";
 import Icon from "./game-icon";
+import LeftNav from "./left-nav";
 import { getModePath, getPathMode } from "./mode-routes.mjs";
 import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
 import ProgressPanel from "./progress-panel";
@@ -297,25 +298,9 @@ export default function Home({ initialMode = "standard" }) {
 
   return (
     <div className="flex min-h-screen">
-      <nav aria-label="Game modes" className="sticky top-0 flex h-screen w-[52px] shrink-0 flex-col items-center gap-3 border-r border-[#dfe5da] bg-[#eef2eb] px-[3px] py-5 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] [[data-theme=block]_&]:border-r-4 [[data-theme=block]_&]:border-[#634f34] [[data-theme=block]_&]:bg-[#e2d4ae] [[data-theme=strategy]_&]:border-r-4 [[data-theme=strategy]_&]:border-[#665748] [[data-theme=strategy]_&]:bg-[#d6c6ab] [[data-theme=shure]_&]:border-[#526344] [[data-theme=shure]_&]:bg-[#171d18]">
-        <a href="https://nirage.co.uk" aria-label="Nirage" className={`mb-3 font-[Georgia,serif] text-[26px] font-bold tracking-[-.5px] text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=shure]_&]:text-[#adff43] ${FOCUS_STYLES}`}>n<span className="text-[#d78c59]">.</span></a>
-        {[["standard", "Wordle"], ["hard", "Hard"], ["one-shot", "One Shot"]].map(([value, label]) => <a
-          key={value}
-          href={getModePath(value, process.env.NEXT_PUBLIC_BASE_PATH)}
-          aria-disabled={mode === value || !wordLists || !authReady}
-          aria-current={mode === value ? "page" : undefined}
-          aria-label={`${label} game${mode === value ? ", selected" : ""}`}
-          title={`${label} game`}
-          onClick={(event) => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            if (mode !== value && wordLists && authReady && changeMode(value)) {
-              window.history.pushState(null, "", getModePath(value, process.env.NEXT_PUBLIC_BASE_PATH));
-            }
-          }}
-          className={`grid size-11 place-items-center rounded-md border motion-safe:transition-colors [[data-theme=block]_&]:rounded-none ${FOCUS_STYLES} ${mode === value ? value === "standard" ? "border-[#3d6249] bg-[#3d6249] text-white [[data-theme=shure]_&]:border-[#adff43] [[data-theme=shure]_&]:bg-[#426f1c]" : "border-[#789a7d] bg-[#789a7d] text-white [[data-theme=shure]_&]:border-[#adff43] [[data-theme=shure]_&]:bg-[#426f1c]" : "cursor-pointer border-transparent text-[#536e59] hover:border-[#a8bbaa] hover:bg-white [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#414449] [[data-theme=shure]_&]:text-[#e7eedf] [[data-theme=shure]_&]:hover:bg-[#34402f]"}`}
-        ><Icon name={value} size="26" /></a>)}
-      </nav>
+      <LeftNav activeMode={mode} disabled={!wordLists || !authReady} onModeChange={(value) => {
+        if (changeMode(value)) window.history.pushState(null, "", getModePath(value, process.env.NEXT_PUBLIC_BASE_PATH));
+      }} />
     <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-[1800px] flex-col">
       <main>
         <section className="grid items-center gap-3 p-2 pb-0 text-[12px] font-extrabold tracking-[1.1px] max-[380px]:tracking-[.5px] min-[641px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" id="play">

@@ -13,6 +13,7 @@ import {
 } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
 import { app } from "../lib/firebase";
+import Dialog from "./dialog";
 
 const auth = getAuth(app);
 const inputStyles = "mt-1.5 w-full rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#69716d] bg-white [[data-theme=dark]_&]:bg-[#414449] px-3 py-2.5 text-sm font-normal tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-2 [[data-theme=block]_&]:border-[#987e54] [[data-theme=block]_&]:bg-[#fff8e4] [[data-theme=strategy]_&]:border-[#9c8260] [[data-theme=strategy]_&]:bg-[#fff8eb] focus:outline-2 focus:outline-[#a8bbaa]";
@@ -59,6 +60,7 @@ function errorMessage(error) {
 
 export default function Account() {
   const accountRef = useRef(null);
+  const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [googleLinked, setGoogleLinked] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -150,7 +152,7 @@ export default function Account() {
   }
 
   return (
-    <details ref={accountRef} className="min-w-0 max-w-full">
+    <details ref={accountRef} className="min-w-0 max-w-full" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className={`${accountControlStyles} list-none gap-2`}>
         <svg aria-hidden="true" className="size-[19px] shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="7.5" r="3.5" stroke="#d78c59" />
@@ -161,12 +163,11 @@ export default function Account() {
           {!loading && user?.email && <span className="max-w-full truncate text-[11px] leading-[14px] font-normal tracking-normal" title={user.email}>{user.email}</span>}
         </span>
       </summary>
-      <div className="fixed inset-4 z-50 mx-auto flex max-w-[460px] overflow-y-auto rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 text-center text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f8f0d7] [[data-theme=block]_&]:shadow-[6px_6px_0_#58482e] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#f8f0e0] [[data-theme=strategy]_&]:shadow-[6px_6px_0_#52483c] min-[641px]:px-[34px]">
-        <button type="button" className={`${accountControlStyles} absolute top-5 right-5 gap-2 min-[641px]:top-[22px] min-[641px]:right-[34px]`} onClick={() => {
-          accountRef.current.open = false;
-          accountRef.current.querySelector("summary").focus();
-        }}>CONTINUE WITH GAME <span aria-hidden="true" className="text-2xl leading-none">&times;</span></button>
-        <div className="m-auto w-full max-w-[330px] pt-20 pb-12">
+      <Dialog open={open} label="Account" closeLabel="CONTINUE WITH GAME" onClose={() => {
+        accountRef.current.open = false;
+        setOpen(false);
+        accountRef.current.querySelector("summary").focus();
+      }}>
         {loading ? <p className="text-sm font-normal tracking-normal">Checking your account...</p> : user ? <>
           <h3 className="font-[Georgia,serif] text-[29px] font-normal tracking-[-1px]">Your account<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79]">.</span></h3>
           <p className="mt-3 break-all text-sm font-normal tracking-normal text-[#687d6d] [[data-theme=dark]_&]:text-[#d3dad4]">Signed in as {user.email}</p>
@@ -197,8 +198,7 @@ export default function Account() {
         </>}
         {error && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{error}</p>}
         {notice && <p className="mt-3 text-xs font-normal tracking-normal text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]" role="status">{notice}</p>}
-        </div>
-      </div>
+      </Dialog>
     </details>
   );
 }

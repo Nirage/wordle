@@ -21,13 +21,21 @@ After a game, the app looks up the answer's definitions and parts of speech from
 
 Completed games and statistics appear in the progress panel. Select a mode record to filter the game history; select it again or choose **Show all** to clear the filter. The total games played and overall statistics always include all modes. When signed out, results are saved in the current browser. Signed-in results are cached per account and synced to Cloudflare D1 across devices. The first account to sign in on a browser automatically imports the existing local history; that local copy is retained. Results created while signed out after the initial import stay local. Clearing browser data removes local and unsynced results.
 
-Use **Sign in** above the game to create an email/password account, sign in with email/password or Google, reset a password, or sign out. Existing users should sign in with their existing method first and select **Link a Google account** to keep the same account and game history. A Google account already linked to another account cannot be linked; sign in with it to access its history. Google sign-in opens a pop-up, so allow pop-ups if your browser blocks it.
+Use **Sign in** above the game to create an email/password account, sign in with email/password or Google, reset a password, or sign out. The account panel overlays the page columns; **Continue with game** closes it and returns focus to the account control. Existing users should sign in with their existing method first and select **Link a Google account** to keep the same account and game history. A Google account already linked to another account cannot be linked; sign in with it to access its history. Google sign-in opens a pop-up, so allow pop-ups if your browser blocks it.
 
 Select **Leaderboard** beside the account button to see all-time rankings for Wordle, Hard, One Shot, and overall. On desktop, leaderboard information and your profile appear on the left, rankings in the middle, and the same personal progress and filterable game history as the game pages on the right. The columns stack on smaller screens. Only signed-in users can view the rankings. Joining is optional: choose a unique nickname to share your aggregate results with other signed-in players, or leave at any time to remove your profile from every ranking. Choose a nickname that does not identify you. Only synced results count; guest or pending results do not appear until synced. Each ranking requires at least five games in that category (overall combines all modes). Players are sorted by exact win rate, then wins; equal scores share a rank, and the next rank is skipped. Displayed percentages are rounded. The top three ranks are highlighted. Results are client-reported and are not cheat-proof.
 
 Authentication uses Firebase; email verification is not currently required for password accounts. In Firebase Authentication, enable the Email/Password and Google providers, configure the Google provider's support email, and add the site's domain to the authorised domains. Configure authorised domains for email action links too. Firebase Analytics is not enabled by the app. If sync fails, the app retains pending results locally and offers a retry; do not clear browser data until they are synced.
 
 The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 1,000 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 1,000 advances and is not the answer to the five-letter game. At three completed games every day, the rotation takes about 250 days because it also advances once per day.
+
+## Shared navigation
+
+[`src/app/left-nav.js`](src/app/left-nav.js) provides the sticky game-mode rail on all game pages and the leaderboard. Pass `activeMode` and `disabled` to reflect game state, and optionally `onModeChange` to handle in-page mode switching and confirmation. Without a callback, the links navigate to the corresponding game routes.
+
+## Shared dialog
+
+[`src/app/dialog.js`](src/app/dialog.js) provides the themed, document-level popup shell. Pass `open`, an accessible `label`, `onClose`, and the popup content as `children`; `closeLabel` optionally customises the Close button text. Start closed when server rendering and open it from a client interaction. The caller manages open state and restores focus to its trigger, as the account control does.
 
 ## Word API
 

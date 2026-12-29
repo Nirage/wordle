@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { app } from "../../lib/firebase";
 import Account from "../account";
 import Footer from "../footer";
+import LeftNav from "../left-nav";
 import ProgressPanel from "../progress-panel";
 import useResults from "../use-results";
 
@@ -103,7 +104,9 @@ export default function LeaderboardPage() {
     }
   }
 
-  return <div className="mx-auto flex min-h-screen max-w-[1800px] flex-col gap-8">
+  return <div className="flex min-h-screen">
+    <LeftNav />
+    <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-[1800px] flex-col gap-8">
     <main className="flex flex-col gap-8">
     <header className="flex flex-wrap items-center justify-between gap-3 p-2 text-xs font-extrabold tracking-[1px]">
       <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/`} className={`${controlStyles} bg-white text-[#263d32] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=dark]_&]:text-[#d3dad4]`}>← BACK TO GAME</a>
@@ -160,5 +163,6 @@ export default function LeaderboardPage() {
     </div>
     </main>
     <Footer />
+    </div>
   </div>;
 }
