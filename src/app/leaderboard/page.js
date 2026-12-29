@@ -4,13 +4,16 @@ import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
 import { app } from "../../lib/firebase";
 import Account from "../account";
-import ThemePicker from "../theme-picker";
+import Footer from "../footer";
+import ProgressPanel from "../progress-panel";
+import useResults from "../use-results";
 
 const API_URL = "https://wordle-api.niraj-a05.workers.dev/leaderboard";
 const MODES = [["overall", "Overall"], ["standard", "Wordle"], ["hard", "Hard"], ["one-shot", "One Shot"]];
 const controlStyles = "rounded-md border-2 border-[#a8bbaa] px-4 py-2 text-sm font-bold motion-safe:transition-colors hover:bg-[#dfe8dc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f] disabled:cursor-wait disabled:opacity-60 [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:hover:bg-[#505450] [[data-theme=block]_&]:rounded-none";
 
 export default function LeaderboardPage() {
+  const { results, storageError, syncStatus, retrySync, signedIn } = useResults();
   const [user, setUser] = useState(undefined);
   const [authError, setAuthError] = useState("");
   const [data, setData] = useState(null);
@@ -100,22 +103,24 @@ export default function LeaderboardPage() {
     }
   }
 
-  return <main className="mx-auto flex min-h-screen max-w-[1050px] flex-col gap-8 px-4 py-6 sm:px-8">
-    <header className="flex flex-wrap items-center justify-between gap-3 text-xs font-extrabold tracking-[1px]">
+  return <div className="mx-auto flex min-h-screen max-w-[1800px] flex-col gap-8">
+    <main className="flex flex-col gap-8">
+    <header className="flex flex-wrap items-center justify-between gap-3 p-2 text-xs font-extrabold tracking-[1px]">
       <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/`} className={`${controlStyles} bg-white text-[#263d32] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=dark]_&]:text-[#d3dad4]`}>← BACK TO GAME</a>
       <Account />
     </header>
-    <section className="rounded-xl border-2 border-[#e6eae1] bg-white p-5 text-[#263d32] shadow-[0_15px_40px_#344d3210] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:border-[#cda7d9] [[data-theme=rainbow]_&]:bg-[#fff0fb] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f8f0d7] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#f8f0e0] [[data-theme=shure]_&]:border-[#a5ec55] [[data-theme=shure]_&]:bg-[#f8faf6] sm:p-8">
+    <div className="mx-auto flex w-full max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[800px]:grid min-[800px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[800px]:px-[25px] min-[1150px]:max-w-[1380px] min-[1150px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1150px]:gap-[clamp(35px,5vw,75px)] min-[1150px]:py-[12px]">
+    <aside aria-labelledby="leaderboard-heading" className="order-1 w-full min-w-0 rounded-xl border-2 border-[#e6eae1] bg-white p-4 text-[#263d32] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:border-[#cda7d9] [[data-theme=rainbow]_&]:bg-[#fff0fb] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f8f0d7] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#f8f0e0] [[data-theme=shure]_&]:border-[#697b62] [[data-theme=shure]_&]:bg-[#f0f4ed] min-[800px]:order-none">
       <p className="text-xs font-extrabold tracking-[2px] text-[#64866d] [[data-theme=dark]_&]:text-[#b7ddc1]">THE LITTLE WORD CLUB</p>
-      <h1 className="mt-2 font-[Georgia,serif] text-4xl tracking-[-1px] sm:text-5xl">Leaderboard<span className="text-[#ddaa79]">.</span></h1>
+      <h1 id="leaderboard-heading" className="mt-2 font-[Georgia,serif] text-[29px] tracking-[-1px] [overflow-wrap:anywhere]">Leaderboard<span className="text-[#ddaa79]">.</span></h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed">All-time win rate across the club. Play at least five games to rank; ties are broken by wins. Overall combines all three modes.</p>
       <p className="mt-2 text-xs">Only synced, client-reported results are included. Scores are not verified.</p>
-      {authError ? <p role="alert" className="mt-6 text-[#a1432b] [[data-theme=dark]_&]:text-[#ffc0a6]">{authError}</p> : user === undefined ? <p className="mt-6" role="status">Checking your account...</p> : !user ? <p className="mt-6">Sign in using My Account to see the leaderboard and choose whether to join.</p> : <>
-        <section className="mt-8 rounded-lg bg-[#eef2eb] p-4 [[data-theme=dark]_&]:bg-[#414449] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#e9ddbd] [[data-theme=strategy]_&]:bg-[#eadfc9]">
+      {user && !authError && <>
+        <section className="mt-8 border-t border-[#dce5d9] pt-5 [[data-theme=dark]_&]:border-[#69716d]">
           <h2 className="font-[Georgia,serif] text-xl">{data?.profile ? "Your leaderboard profile" : "Join the leaderboard"}</h2>
           <p className="mt-1 text-sm">Joining shares your nickname and aggregate scores with signed-in players. You can leave at any time. Choose a nickname that doesn&apos;t identify you.</p>
           {data && <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); saveProfile(nickname); }}>
-            <label className="grid grow gap-1 text-xs font-bold">Nickname
+            <label className="grid w-full min-w-0 gap-1 text-xs font-bold">Nickname
               <input value={nickname} onChange={(event) => setNickname(event.target.value)} required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9 _-]{1,22}[A-Za-z0-9]" title="3–24 letters, numbers, spaces, hyphens or underscores; start and end with a letter or number." className="w-full rounded-md border border-[#a8bbaa] bg-white px-3 py-2 text-base font-normal text-[#263d32] focus:outline-2 focus:outline-[#64866d] [[data-theme=block]_&]:rounded-none" />
             </label>
             <button type="submit" disabled={busy || loading} className={`${controlStyles} cursor-pointer bg-[#3d6249] text-white hover:bg-[#31513b]`}>{data.profile ? "Save nickname" : "Join leaderboard"}</button>
@@ -124,8 +129,14 @@ export default function LeaderboardPage() {
         </section>
         {error && <div role="alert" className="mt-4 text-sm text-[#a1432b] [[data-theme=dark]_&]:text-[#ffc0a6]">{error} {!data && <button type="button" onClick={() => setVersion((current) => current + 1)} className="cursor-pointer font-bold underline">Try again</button>}</div>}
         {notice && <p role="status" className="mt-4 text-sm">{notice}</p>}
+      </>}
+    </aside>
+    <section aria-labelledby="rankings-heading" className="order-0 w-full min-w-0 rounded-xl border-2 border-[#e6eae1] bg-white p-5 text-[#263d32] shadow-[0_15px_40px_#344d3210] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:border-[#cda7d9] [[data-theme=rainbow]_&]:bg-[#fff0fb] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f8f0d7] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#f8f0e0] [[data-theme=shure]_&]:border-[#a5ec55] [[data-theme=shure]_&]:bg-[#f8faf6] min-[800px]:order-none">
+      <h2 id="rankings-heading" className="mb-5 font-[Georgia,serif] text-[29px] tracking-[-1px]">The club rankings<span className="text-[#ddaa79]">.</span></h2>
+      {authError ? <p role="alert" className="text-[#a1432b] [[data-theme=dark]_&]:text-[#ffc0a6]">{authError}</p> : user === undefined ? <p role="status">Checking your account...</p> : !user ? <p>Sign in using My Account to see the leaderboard and choose whether to join.</p> : <>
         {loading && <p role="status" className="mt-6">Loading leaderboard...</p>}
-        {data && !loading && <section className="mt-8">
+        {!data && !loading && error && <p className="text-sm">Rankings are unavailable. Use Try again in the profile panel to reload.</p>}
+        {data && !loading && <div>
           <div className="flex flex-wrap gap-2" aria-label="Leaderboard category">
             {MODES.map(([value, label]) => <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={`${controlStyles} cursor-pointer ${mode === value ? "bg-[#3d6249] text-white hover:bg-[#31513b]" : ""}`}>{label}</button>)}
           </div>
@@ -142,9 +153,12 @@ export default function LeaderboardPage() {
                 </tr>)}</tbody>
               </table>
             </div>}
-        </section>}
+        </div>}
       </>}
     </section>
-    <footer className="mt-auto pb-5"><ThemePicker /></footer>
-  </main>;
+    <ProgressPanel results={results} storageError={storageError} syncStatus={syncStatus} retrySync={retrySync} signedIn={signedIn} />
+    </div>
+    </main>
+    <Footer />
+  </div>;
 }

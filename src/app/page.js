@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Account from "./account";
 import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
+import Footer from "./footer";
+import Icon from "./game-icon";
 import { getModePath, getPathMode } from "./mode-routes.mjs";
 import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
-import { getModeRecord, matchesResultMode } from "./results-storage.mjs";
-import ThemePicker from "./theme-picker";
+import ProgressPanel from "./progress-panel";
 import useResults from "./use-results";
 import { evaluateGuess, getHardModeError, getKeyStates } from "./words.mjs";
 
@@ -31,9 +32,6 @@ const RAINBOW_TILE_STYLES = [
 const SIDE_TITLE_STYLES = "mb-[15px] flex items-start gap-2 font-[Georgia,serif] text-[28px] leading-[1.1] tracking-[-1.2px] min-[641px]:text-[31px]";
 const SIDE_COPY_STYLES = "min-[641px]:max-w-[220px] text-[16px] text-[#89968b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c] [[data-theme=block]_&]:text-[#465a35] [[data-theme=strategy]_&]:text-[#5b4a3a] [[data-theme=shure]_&]:text-[#425348]";
 const RULE_TILE_STYLES = "grid size-[37px] place-items-center rounded-[5px] font-[Georgia,serif] text-[18px]";
-const TABLE_CONTAINER_STYLES = "rounded-[9px] border-2 border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-[#8a7250] [[data-theme=block]_&]:bg-[#f8f0d7] [[data-theme=strategy]_&]:border-[#a58b68] [[data-theme=strategy]_&]:bg-[#f8f0e0]";
-const TABLE_CELL_STYLES = "border-t border-[#eef1eb] [[data-theme=dark]_&]:border-[#555b58] p-3 align-top text-[14px] text-[#798a7c] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=block]_&]:border-[#d6c6a2] [[data-theme=block]_&]:text-[#4d5a40] [[data-theme=strategy]_&]:border-[#d8c8ae] [[data-theme=strategy]_&]:text-[#5b4a3a] [[data-theme=shure]_&]:text-[#425348]";
-const FLAME_PATH = "M12 22c4.4 0 7-3 7-6.5 0-2.8-1.6-5.2-4-7-.2 2.1-1.2 3.2-2 3.5.2-4-2-7.5-4-9-.1 3-1 5.2-2.5 7C5 11.8 5 13.5 5 15.5 5 19 7.6 22 12 22Z";
 
 function pickAnswer(answers) {
   return answers[Math.floor(Math.random() * answers.length)];
@@ -43,27 +41,11 @@ function formatDuration(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function Icon({ name, size = 20 }) {
-  const gradientId = useId();
-  const paths = {
-    spark: <><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z" /><path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z" /></>,
-    chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
-    arrow: <><path d="M5 12h14M14 7l5 5-5 5" /></>,
-    delete: <><path d="M9 5H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L2 12l7-7Z" /><path d="m12 9 5 6m0-6-5 6" /></>,
-    standard: <g stroke="none"><rect x="2" y="2" width="9" height="9" rx="1" fill="#789a7d" /><rect x="13" y="2" width="9" height="9" rx="1" fill="#d8ae6d" /><rect x="2" y="13" width="9" height="9" rx="1" fill="#aeb8ac" /><rect x="13" y="13" width="9" height="9" rx="1" fill="#789a7d" /></g>,
-    "standard-flame": <path fill="#789a7d" stroke="#536e59" d={FLAME_PATH} />,
-    "one-shot": <text x="12" y="19" textAnchor="middle" fill="currentColor" stroke="none" fontSize="22" fontWeight="bold" className="font-[Georgia,serif]">1</text>,
-    hard: <><defs><linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stopColor="#dc2626" /><stop offset="55%" stopColor="#f97316" /><stop offset="100%" stopColor="#facc15" /></linearGradient></defs><path fill={`url(#${gradientId})`} stroke="#c2410c" d={FLAME_PATH} /></>,
-  };
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
-}
-
 export default function Home({ initialMode = "standard" }) {
   const [answer, setAnswer] = useState("");
   const [guesses, setGuesses] = useState([]);
   const [current, setCurrent] = useState("");
   const [mode, setMode] = useState(initialMode);
-  const [historyMode, setHistoryMode] = useState(null);
   const { results, addResult, storageError, syncStatus, retrySync, authReady, signedIn } = useResults();
   const [message, setMessage] = useState("");
   const [wordStatus, setWordStatus] = useState("loading");
@@ -131,19 +113,6 @@ export default function Home({ initialMode = "standard" }) {
   const finished = mode === "one-shot" ? Boolean(oneShot?.result) : won || guesses.length === MAX_GUESSES;
   const lastAttempt = mode !== "one-shot" && guesses.length === MAX_GUESSES - 1 && !finished;
   const keyStates = getKeyStates(mode === "one-shot" && oneShot ? [oneShot.clue, ...guesses] : guesses, answer);
-  const wins = results.filter((result) => result.won).length;
-  const standardRecord = getModeRecord(results, "standard");
-  const hardRecord = getModeRecord(results, "hard");
-  const oneShotRecord = getModeRecord(results, "one-shot");
-  const visibleResults = results.map((result, index) => ({ result, number: results.length - index }))
-    .filter(({ result }) => matchesResultMode(result, historyMode));
-  const historyModeLabel = historyMode === "one-shot" ? "One Shot" : historyMode === "hard" ? "Hard" : "Standard";
-  const winRate = results.length ? Math.round((wins / results.length) * 100) : 0;
-  let streak = 0;
-  for (const result of results) {
-    if (!result.won) break;
-    streak++;
-  }
 
   const finishOneShot = useCallback((guess, now) => {
     if (!oneShot || oneShot.result || oneShotSettled.current || !authReady) return;
@@ -347,7 +316,7 @@ export default function Home({ initialMode = "standard" }) {
           className={`grid size-11 place-items-center rounded-md border motion-safe:transition-colors [[data-theme=block]_&]:rounded-none ${FOCUS_STYLES} ${mode === value ? value === "standard" ? "border-[#3d6249] bg-[#3d6249] text-white [[data-theme=shure]_&]:border-[#adff43] [[data-theme=shure]_&]:bg-[#426f1c]" : "border-[#789a7d] bg-[#789a7d] text-white [[data-theme=shure]_&]:border-[#adff43] [[data-theme=shure]_&]:bg-[#426f1c]" : "cursor-pointer border-transparent text-[#536e59] hover:border-[#a8bbaa] hover:bg-white [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#414449] [[data-theme=shure]_&]:text-[#e7eedf] [[data-theme=shure]_&]:hover:bg-[#34402f]"}`}
         ><Icon name={value} size="26" /></a>)}
       </nav>
-    <div className="mx-auto w-full min-w-0 max-w-[1800px]">
+    <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-[1800px] flex-col">
       <main>
         <section className="grid items-center gap-3 p-2 pb-0 text-[12px] font-extrabold tracking-[1.1px] max-[380px]:tracking-[.5px] min-[641px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" id="play">
           <h1 className="hidden text-center text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166] [[data-theme=block]_&]:text-[#273c2c] [[data-theme=strategy]_&]:text-[#473b30] [[data-theme=shure]_&]:text-[#e7eedf] min-[641px]:col-start-2 min-[641px]:block">
@@ -457,50 +426,10 @@ export default function Home({ initialMode = "standard" }) {
             </div>
           </section>
 
-          <aside className="order-2 w-full min-w-0 [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f4ebcf] [[data-theme=block]_&]:p-4 [[data-theme=block]_&]:shadow-[4px_4px_0_#58482e] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#eee1cb] [[data-theme=strategy]_&]:p-4 [[data-theme=strategy]_&]:shadow-[4px_4px_0_#52483c] [[data-theme=shure]_&]:rounded-xl [[data-theme=shure]_&]:border [[data-theme=shure]_&]:border-[#697b62] [[data-theme=shure]_&]:bg-[#f0f4ed] [[data-theme=shure]_&]:p-4 min-[800px]:order-none min-[800px]:col-span-2 min-[1150px]:col-span-1">
-            <h2 className={SIDE_TITLE_STYLES}><span className="shrink-0 text-[#96a79a] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#70428a] [[data-theme=shure]_&]:text-[#426f1c]"><Icon name="chart" size="1em" /></span><span className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a] [[data-theme=shure]_&]:text-[#426f1c]">Look at you go<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79]">.</span></span></h2>
-            <div className={`my-[16px] text-center grid grid-cols-3 [&>div]:min-w-0 [&>div]:border-l [&>div]:border-transparent [&>div]:px-2 [&>div+div]:border-[#e0e6dc] [&_strong]:block [&_strong]:font-[Georgia,serif] [&_strong]:text-[30px] [&_strong]:font-normal [&_strong]:tracking-[-1px] [&_span]:my-[8px] [&_span]:block [&_span]:text-[12px] [&_span]:font-extrabold [&_span]:tracking-[.6px] [&_span]:text-[#a1aea2] [[data-theme=dark]_&_span]:text-[#c1cac2] [[data-theme=block]_&_span]:text-[#4d5b41] [[data-theme=strategy]_&_span]:text-[#5b4a3a] [[data-theme=shure]_&_span]:text-[#425348] ${TABLE_CONTAINER_STYLES}`}>
-              <div><strong>{results.length}</strong><span>GAMES PLAYED</span></div>
-              <div><strong>{winRate}<small className="text-[17px]">%</small></strong><span>WIN<br />RATE</span></div>
-              <div><strong>{streak}</strong><span>WIN STREAK</span></div>
-            </div>
-            <section id="your-stats" aria-labelledby="history-heading">
-              <h3 id="history-heading" className="mb-3 text-[16px] font-bold text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]">Your game history</h3>
-              {storageError && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{syncStatus === "storage-error" ? "Your browser history could not be loaded. Restore browser storage and refresh to play." : "Your browser storage is unavailable. Results may not be saved on this device."}</p>}
-              {syncStatus === "auth-error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t check your account. Refresh the page to try again.</p>}
-              {syncStatus === "error" && <p className="mb-3 text-[16px] text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">Couldn&apos;t sync your results. They remain on this device. <button type="button" className="cursor-pointer font-bold underline" onClick={retrySync}>Try again</button></p>}
-              {historyMode && <p className="mb-2 flex items-center justify-between gap-2 text-[13px] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]"><span>Showing {historyModeLabel} games</span><button type="button" className={`cursor-pointer font-bold underline ${FOCUS_STYLES}`} onClick={() => setHistoryMode(null)}>Show all</button></p>}
-              <p className="sr-only" aria-live="polite">{historyMode ? `${historyModeLabel} games` : "All games"}: {visibleResults.length} shown.</p>
-              <div role="region" aria-label="Game mode records" tabIndex={0} className={`grid grid-cols-[repeat(3,minmax(78px,1fr))] overflow-x-auto rounded-t-[9px] border-2 border-[#e6eae1] bg-[#e6eae1] px-1.5 py-1 [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-[#8a7250] [[data-theme=block]_&]:bg-[#ded0ac] [[data-theme=strategy]_&]:border-[#a58b68] [[data-theme=strategy]_&]:bg-[#decdb0] ${FOCUS_STYLES}`}>
-                {[["Standard", "standard", "standard-flame", standardRecord], ["Hard", "hard", "hard", hardRecord], ["One Shot", "one-shot", "one-shot", oneShotRecord]].map(([label, value, icon, record], index) => <button key={value} type="button" aria-pressed={historyMode === value} aria-controls="game-history" aria-label={`Filter ${label} games: ${record.wins} wins, ${record.losses} losses`} title={`Filter ${label} games`} onClick={() => setHistoryMode((selected) => selected === value ? null : value)} className={`flex min-w-0 cursor-pointer items-center justify-center gap-0.5 py-1 motion-safe:transition-colors hover:bg-white/60 [[data-theme=dark]_&]:hover:bg-[#414449] ${FOCUS_STYLES} ${historyMode === value ? "bg-white ring-2 ring-inset ring-[#789a7d] [[data-theme=dark]_&]:bg-[#414449]" : ""} ${index ? "border-l border-white [[data-theme=dark]_&]:border-[#555b58]" : ""}`}>
-                  <Icon name={icon} size={24} />
-                  <span className="flex items-center">
-                    <span title="Wins" className="relative z-10 grid h-7 min-w-7 place-items-center rounded-full bg-[#789a7d] px-1 text-[13px] font-bold text-white [[data-theme=dark]_&]:border-[#303236]">{record.wins}</span>
-                    <span title="Losses" className="-ml-1 grid h-7 min-w-7 place-items-center rounded-full bg-white px-1 text-[13px] font-bold text-[#263d32] [[data-theme=dark]_&]:border-[#303236]">{record.losses}</span>
-                  </span>
-                </button>)}
-              </div>
-              <div className={`max-h-[495px] overflow-auto ${TABLE_CONTAINER_STYLES} rounded-t-none border-t-0 ${FOCUS_STYLES}`} tabIndex={0} role="region" aria-label="Scrollable game history">
-                <table id="game-history" className="w-full border-collapse text-left">
-                  <thead><tr className="bg-[#fcfdfb] [[data-theme=dark]_&]:bg-[#303236] text-[12px] tracking-[.6px] text-[#a2afa3] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=shure]_&]:text-[#425348] [&>th]:p-3"><th scope="col">GAME / WORD</th><th scope="col">RESULT</th></tr></thead>
-                  <tbody>
-                    {visibleResults.length === 0 ? <tr><td className={`${TABLE_CELL_STYLES} text-center font-[Georgia,serif] italic text-[#a6b2a5] [[data-theme=dark]_&]:text-[#d3dad4]`} colSpan="2">{historyMode ? `No ${historyModeLabel} games yet.` : "Your story starts with a word. Play a game to see your results here. ✳"}</td></tr> : visibleResults.map(({ result, number }) => <tr key={result.id}>
-                      <td className={TABLE_CELL_STYLES}><div className="flex items-center gap-2"><span className="shrink-0" role="img" aria-label={`${result.mode === "one-shot" ? "One Shot" : result.mode === "hard" ? "Hard" : "Standard"} mode`}><Icon name={result.mode === "one-shot" ? "one-shot" : result.mode === "hard" ? "hard" : "standard-flame"} size={32} /></span><div><strong className="block tracking-[.5px] text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4]">{result.word}</strong><span className="block">{new Date(result.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span></div></div></td>
-                      <td className={TABLE_CELL_STYLES}><span className={`font-bold ${result.won ? "text-[#65866b] [[data-theme=dark]_&]:text-[#d3dad4]" : "text-[#a88368] [[data-theme=dark]_&]:text-[#d3dad4]"}`}>{result.won ? "Won" : "Not quite"}</span><span className="block">{result.mode === "one-shot" ? formatDuration(result.elapsedSeconds) : result.won ? `${result.attempts} / 6 guesses` : "—"}</span></td>
-                    </tr>)}
-                  </tbody>
-                </table>
-              </div>
-              <p className="mt-[15px] text-[12px] font-extrabold tracking-[.5px] text-[#a5b1a4] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=shure]_&]:text-[#425348]" aria-live="polite">✳ &nbsp; {signedIn ? syncStatus === "syncing" ? "Syncing your results..." : syncStatus === "synced" ? "Your results are synced to your account." : "Your results are saved on this device until synced." : "Your results are saved in this browser."}</p>
-            </section>
-          </aside>
+          <ProgressPanel results={results} storageError={storageError} syncStatus={syncStatus} retrySync={retrySync} signedIn={signedIn} />
         </div>
       </main>
-      <footer className="grid items-center justify-items-center gap-3 border-t border-[#e3e8de] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=block]_&]:border-t-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#e5d7b3] [[data-theme=strategy]_&]:border-t-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#e0d1b4] [[data-theme=shure]_&]:border-[#526344] [[data-theme=shure]_&]:bg-[#171d18] [[data-theme=shure]_&]:text-[#e7eedf] px-5 py-[23px] min-[641px]:py-[26px] min-[1001px]:grid-cols-[1fr_auto_1fr] min-[1001px]:py-[15px]">
-        <span className="font-[Georgia,serif] text-[17px] font-bold tracking-[-.7px] min-[1001px]:justify-self-start">little word club<span className="text-[#d78c59] [[data-theme=dark]_&]:text-[#d3dad4]">.</span></span>
-        <ThemePicker />
-        <p className="hidden text-center text-[12px] font-extrabold tracking-[1px] text-[#a5b2a5] [[data-theme=dark]_&]:text-[#d3dad4] min-[641px]:block min-[1001px]:justify-self-end min-[1001px]:text-right">MADE FOR THE LITTLE MOMENTS IN BETWEEN.</p>
-      </footer>
+      <Footer />
     </div>
     </div>
   );
