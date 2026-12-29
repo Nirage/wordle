@@ -1,3 +1,5 @@
+import { AVATARS, DEFAULT_AVATAR } from "./avatars.mjs";
+
 const FIREBASE_API_KEY = "AIzaSyCb5WIWF6e7HVKJO5d7RdN2WXYwRCzdsvM";
 const ALLOWED_ORIGINS = new Set(["https://wordle.nirage.co.uk", "http://localhost:3000"]);
 
@@ -17,8 +19,8 @@ function isResult(result) {
 
 function rankLeaderboard(rows) {
   const players = new Map();
-  for (const { nickname, mode, games, wins } of rows) {
-    if (!players.has(nickname)) players.set(nickname, {});
+  for (const { nickname, avatar, mode, games, wins } of rows) {
+    if (!players.has(nickname)) players.set(nickname, { avatar });
     const records = players.get(nickname);
     records[mode] = { games, wins };
     const overall = records.overall ?? { games: 0, wins: 0 };
@@ -28,7 +30,7 @@ function rankLeaderboard(rows) {
   }
   return Object.fromEntries(["overall", "standard", "hard", "one-shot"].map((mode) => {
     const entries = [...players].flatMap(([nickname, records]) =>
-      records[mode]?.games >= 5 ? [{ nickname, ...records[mode] }] : []);
+      records[mode]?.games >= 5 ? [{ nickname, avatar: records.avatar, ...records[mode] }] : []);
     entries.sort((a, b) => b.wins * a.games - a.wins * b.games ||
       b.wins - a.wins || a.nickname.localeCompare(b.nickname));
     let rank = 0;
@@ -93,8 +95,8 @@ const worker = {
       if (path === "/leaderboard") {
         if (request.method === "GET") {
           const [profile, rows] = await Promise.all([
-            env.DB.prepare("SELECT nickname FROM leaderboard_profiles WHERE user_id = ?").bind(userId).first(),
-            env.DB.prepare(`SELECT p.nickname, r.mode, COUNT(*) AS games, SUM(r.won) AS wins
+            env.DB.prepare("SELECT nickname, avatar FROM leaderboard_profiles WHERE user_id = ?").bind(userId).first(),
+            env.DB.prepare(`SELECT p.nickname, p.avatar, r.mode, COUNT(*) AS games, SUM(r.won) AS wins
               FROM leaderboard_profiles p
               JOIN (SELECT user_id, mode, won FROM game_results
                 UNION ALL SELECT user_id, 'one-shot' AS mode, won FROM one_shot_results) r
@@ -118,11 +120,16 @@ const worker = {
         if (!/^[A-Za-z0-9][A-Za-z0-9 _-]{1,22}[A-Za-z0-9]$/.test(nickname)) {
           return reply({ error: "Nickname must be 3–24 characters, using letters, numbers, spaces, hyphens or underscores." }, 400);
         }
-        const result = await env.DB.prepare(`INSERT INTO leaderboard_profiles (user_id, nickname)
-          SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM leaderboard_profiles WHERE nickname = ? COLLATE NOCASE AND user_id != ?)
-          ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname`).bind(userId, nickname, nickname, userId).run();
-        if (!result.meta.changes) return reply({ error: "That nickname is already in use." }, 409);
-        return reply({ profile: { nickname } });
+        if (data.avatar !== undefined && !AVATARS.some(({ id }) => id === data.avatar)) {
+          return reply({ error: "Choose one of the available profile avatars." }, 400);
+        }
+        const profile = await env.DB.prepare(`INSERT INTO leaderboard_profiles (user_id, nickname, avatar)
+          SELECT ?, ?, COALESCE(?, ?) WHERE NOT EXISTS (SELECT 1 FROM leaderboard_profiles WHERE nickname = ? COLLATE NOCASE AND user_id != ?)
+          ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname,
+            avatar = COALESCE(?, leaderboard_profiles.avatar)
+          RETURNING nickname, avatar`).bind(userId, nickname, data.avatar ?? null, DEFAULT_AVATAR, nickname, userId, data.avatar ?? null).first();
+        if (!profile) return reply({ error: "That nickname is already in use." }, 409);
+        return reply({ profile });
       }
       if (request.method === "GET") {
         const [rows, oneShotRows] = await Promise.all([

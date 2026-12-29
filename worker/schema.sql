@@ -27,5 +27,6 @@ CREATE INDEX IF NOT EXISTS one_shot_results_user_date ON one_shot_results (user_
 
 CREATE TABLE IF NOT EXISTS leaderboard_profiles (
   user_id TEXT PRIMARY KEY NOT NULL,
-  nickname TEXT NOT NULL COLLATE NOCASE UNIQUE
+  nickname TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  avatar TEXT NOT NULL DEFAULT 'sprout'
 );

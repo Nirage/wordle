@@ -6,8 +6,10 @@ import { app } from "../../lib/firebase";
 import Account from "../account";
 import Footer from "../footer";
 import LeftNav from "../left-nav";
+import LeaderboardAvatar, { AvatarPicker } from "../leaderboard-avatar";
 import ProgressPanel from "../progress-panel";
 import useResults from "../use-results";
+import { DEFAULT_AVATAR } from "../../../worker/avatars.mjs";
 
 const API_URL = "https://wordle-api.niraj-a05.workers.dev/leaderboard";
 const MODES = [["overall", "Overall"], ["standard", "Wordle"], ["hard", "Hard"], ["one-shot", "One Shot"]];
@@ -19,6 +21,7 @@ export default function LeaderboardPage() {
   const [authError, setAuthError] = useState("");
   const [data, setData] = useState(null);
   const [nickname, setNickname] = useState("");
+  const [avatar, setAvatar] = useState(DEFAULT_AVATAR);
   const [mode, setMode] = useState("overall");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,6 +35,7 @@ export default function LeaderboardPage() {
     setUser(nextUser);
     setData(null);
     setNickname("");
+    setAvatar(DEFAULT_AVATAR);
     setError("");
     setNotice("");
     setBusy(false);
@@ -60,6 +64,7 @@ export default function LeaderboardPage() {
         if (!controller.signal.aborted) {
           setData(next);
           setNickname(next.profile?.nickname ?? "");
+          setAvatar(next.profile ? next.profile.avatar ?? "" : DEFAULT_AVATAR);
         }
       } catch (loadError) {
         if (!controller.signal.aborted) {
@@ -75,7 +80,7 @@ export default function LeaderboardPage() {
     return () => controller.abort();
   }, [user, version]);
 
-  async function saveProfile(value) {
+  async function saveProfile(value, selectedAvatar = avatar) {
     setBusy(true);
     setError("");
     setNotice("");
@@ -85,12 +90,18 @@ export default function LeaderboardPage() {
       const response = await fetch(API_URL, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname: value }),
+        body: JSON.stringify(value === null ? { nickname: null } : { nickname: value, avatar: selectedAvatar }),
         signal: controller.signal,
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Leaderboard service returned HTTP ${response.status}`);
+      if (value !== null && result.profile?.avatar !== selectedAvatar) {
+        throw new Error("Your avatar could not be saved. The leaderboard service needs updating; please try again later.");
+      }
       if (!controller.signal.aborted) {
+        setData((current) => ({ ...current, profile: result.profile }));
+        setNickname(result.profile?.nickname ?? "");
+        setAvatar(result.profile?.avatar ?? DEFAULT_AVATAR);
         setNotice(value === null ? "You have left the leaderboard." : "Your leaderboard profile is saved.");
         setVersion((current) => current + 1);
       }
@@ -120,7 +131,17 @@ export default function LeaderboardPage() {
       <p className="mt-2 text-xs">Only synced, client-reported results are included. Scores are not verified.</p>
       {user && !authError && <>
         <section className="mt-8 border-t border-[#dce5d9] pt-5 [[data-theme=dark]_&]:border-[#69716d]">
-          <h2 className="font-[Georgia,serif] text-xl">{data?.profile ? "Your leaderboard profile" : "Join the leaderboard"}</h2>
+          <h2 className="font-[Georgia,serif] text-xl">{data && !data.profile ? "Join the leaderboard" : "Your leaderboard profile"}</h2>
+          {data?.profile && <div className="mt-4 flex min-w-0 items-center gap-3">
+            <LeaderboardAvatar avatar={data.profile.avatar} className="size-14" />
+            <p className="min-w-0 break-words text-sm font-bold">{data.profile.nickname}</p>
+          </div>}
+          {data?.profile && (!data.profile.avatar || data.profile.avatar === DEFAULT_AVATAR) && <p className="mt-3 text-sm">Your nickname is ready. Personalise your profile by choosing an avatar below.</p>}
+          <AvatarPicker value={avatar} disabled={busy || loading || !data} onChange={(nextAvatar) => {
+            if (data?.profile) saveProfile(data.profile.nickname, nextAvatar);
+            else setAvatar(nextAvatar);
+          }} />
+          {data?.profile && <p className="mt-1 text-xs">Avatar changes save automatically.</p>}
           {data && (data.profile ? <button type="button" disabled={busy || loading} onClick={() => saveProfile(null)} className={`${controlStyles} mt-4 cursor-pointer w-full`}>Leave leaderboard</button> : <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); saveProfile(nickname); }}>
             <p className="mt-1 text-sm">Joining shares your nickname and aggregate scores with signed-in players. You can leave at any time. Choose a nickname that doesn&apos;t identify you.</p>
             <label className="grid w-full min-w-0 gap-1 text-xs font-bold">Nickname
@@ -149,7 +170,7 @@ export default function LeaderboardPage() {
                 <thead className="bg-[#eef2eb] text-xs uppercase tracking-wide [[data-theme=dark]_&]:bg-[#414449] [[data-theme=block]_&]:bg-[#e9ddbd] [[data-theme=strategy]_&]:bg-[#eadfc9]"><tr><th scope="col" className="p-3">Rank</th><th scope="col" className="p-3">Player</th><th scope="col" className="p-3 text-right">Win rate</th><th scope="col" className="p-3 text-right">Wins / Games</th></tr></thead>
                 <tbody>{data.boards[mode].map((player) => <tr key={player.nickname} className={`border-t border-[#e6eae1] [[data-theme=dark]_&]:border-[#69716d] ${player.rank <= 3 ? "bg-[#fff8e4] [[data-theme=dark]_&]:bg-[#514a36]" : ""}`}>
                   <td className="p-3 font-bold">{player.rank <= 3 ? ["🥇", "🥈", "🥉"][player.rank - 1] : `#${player.rank}`}<span className="sr-only">{player.rank <= 3 ? ` Rank ${player.rank}` : ""}</span></td>
-                  <th scope="row" className="max-w-[200px] break-words p-3 font-bold">{player.nickname}</th>
+                  <th scope="row" className="max-w-[200px] break-words p-3 font-bold"><span className="flex items-center gap-2"><LeaderboardAvatar avatar={player.avatar} className="size-9" /><span className="min-w-0 break-words">{player.nickname}</span></span></th>
                   <td className="p-3 text-right font-bold">{Math.round(player.wins / player.games * 100)}%</td>
                   <td className="p-3 text-right tabular-nums">{player.wins} / {player.games}</td>
                 </tr>)}</tbody>
