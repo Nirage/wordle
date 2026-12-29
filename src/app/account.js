@@ -151,9 +151,15 @@ export default function Account() {
 
   return (
     <details ref={accountRef} className="min-w-0 max-w-full">
-      <summary className={`${accountControlStyles} list-none flex-col`}>
-        <span className="leading-[14px]">{loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}</span>
-        {!loading && user?.email && <span className="max-w-full truncate text-[11px] leading-[14px] font-normal tracking-normal" title={user.email}>{user.email}</span>}
+      <summary className={`${accountControlStyles} list-none gap-2`}>
+        <svg aria-hidden="true" className="size-[19px] shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="7.5" r="3.5" stroke="#d78c59" />
+          <path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" stroke="#64866d" />
+        </svg>
+        <span className="flex min-w-0 flex-col items-center">
+          <span className="leading-[14px]">{loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}</span>
+          {!loading && user?.email && <span className="max-w-full truncate text-[11px] leading-[14px] font-normal tracking-normal" title={user.email}>{user.email}</span>}
+        </span>
       </summary>
       <div className="fixed inset-4 z-50 mx-auto flex max-w-[460px] overflow-y-auto rounded-[12px] border border-[#e6eae1] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=rainbow]_&]:border-[#cda7d9] bg-white [[data-theme=dark]_&]:bg-[#303236] [[data-theme=rainbow]_&]:bg-[#fff0fb] px-5 text-center text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] shadow-[0_15px_40px_#344d3210,0_2px_6px_#344d3206] [[data-theme=rainbow]_&]:shadow-[0_15px_40px_#78638c30,0_2px_6px_#78638c15] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f8f0d7] [[data-theme=block]_&]:shadow-[6px_6px_0_#58482e] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#f8f0e0] [[data-theme=strategy]_&]:shadow-[6px_6px_0_#52483c] min-[641px]:px-[34px]">
         <button type="button" className={`${accountControlStyles} absolute top-5 right-5 gap-2 min-[641px]:top-[22px] min-[641px]:right-[34px]`} onClick={() => {

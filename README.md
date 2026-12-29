@@ -23,6 +23,8 @@ Completed games and statistics appear in the progress panel. Select a mode recor
 
 Use **Sign in** above the game to create an email/password account, sign in with email/password or Google, reset a password, or sign out. Existing users should sign in with their existing method first and select **Link a Google account** to keep the same account and game history. A Google account already linked to another account cannot be linked; sign in with it to access its history. Google sign-in opens a pop-up, so allow pop-ups if your browser blocks it.
 
+Select **Leaderboard** beside the account button to see all-time rankings for Wordle, Hard, One Shot, and overall. Only signed-in users can view it. Joining is optional: choose a unique nickname to share your aggregate results with other signed-in players, or leave at any time to remove your profile from every ranking. Choose a nickname that does not identify you. Only synced results count; guest or pending results do not appear until synced. Each ranking requires at least five games in that category (overall combines all modes). Players are sorted by exact win rate, then wins; equal scores share a rank, and the next rank is skipped. Displayed percentages are rounded. The top three ranks are highlighted. Results are client-reported and are not cheat-proof.
+
 Authentication uses Firebase; email verification is not currently required for password accounts. In Firebase Authentication, enable the Email/Password and Google providers, configure the Google provider's support email, and add the site's domain to the authorised domains. Configure authorised domains for email action links too. Firebase Analytics is not enabled by the app. If sync fails, the app retains pending results locally and offers a retry; do not clear browser data until they are synced.
 
 The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 1,000 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 1,000 advances and is not the answer to the five-letter game. At three completed games every day, the rotation takes about 250 days because it also advances once per day.
@@ -43,13 +45,13 @@ The workflow gets the base path from GitHub Pages when it builds. After changing
 
 The site remains on GitHub Pages. Before deploying the updated frontend:
 
-1. In Cloudflare, open the D1 database bound to `wordle-api` and select **Console**. For a new database, run `worker/schema.sql`. For an existing database created before mode tracking, first run `worker/add-game-mode.sql` once; existing results will be marked Standard. Then run `worker/add-one-shot.sql` for One Shot results. If mode tracking is already installed, only run `worker/add-one-shot.sql`.
+1. In Cloudflare, open the D1 database bound to `wordle-api` and select **Console**. For a new database, run `worker/schema.sql`. For an existing database created before mode tracking, first run `worker/add-game-mode.sql` once; existing results will be marked Standard. If One Shot is not installed, run `worker/add-one-shot.sql`. For every existing database, run `worker/add-leaderboard.sql` to add opt-in profiles.
 2. Open **Workers & Pages → wordle-api → Edit code**, replace the starter code with `worker/index.js`, and deploy. Keep the existing D1 binding named `DB`.
 3. Confirm the Worker URL in `src/app/use-results.js` matches the deployed Worker. The Worker allows requests from `https://wordle.nirage.co.uk` and `http://localhost:3000`; update the allowed origins if the site moves.
-4. Deploy the frontend through GitHub Pages, then sign in and test saving and retrieving a game on another device.
+4. Deploy the frontend through GitHub Pages, then sign in and test saving and retrieving a game on another device. Test joining and leaving the leaderboard with a second signed-in account.
 
 Deploy the database change and Worker before the frontend. The updated frontend keeps results pending and reports a sync error if the Worker does not yet support One Shot.
 
-The Worker sends each Firebase ID token to Firebase's account lookup endpoint over HTTPS and checks the project and user claims before accessing that user's rows. D1 is accessible only through its Worker binding; the browser never connects directly to the database. Results are client-reported and are not cheat-proof.
+The Worker sends each Firebase ID token to Firebase's account lookup endpoint over HTTPS and checks the project and user claims before accessing results or leaderboard data. Only opted-in nicknames and aggregate scores are sent to signed-in leaderboard viewers, never account IDs or email addresses. D1 is accessible only through its Worker binding; the browser never connects directly to the database. Results are client-reported and are not cheat-proof.
 
 Run `npm run lint`, `npm run build`, and `node --test src/app/*.test.mjs worker/*.test.mjs` to verify the app.

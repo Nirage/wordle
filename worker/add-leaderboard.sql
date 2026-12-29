@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS leaderboard_profiles (
+  user_id TEXT PRIMARY KEY NOT NULL,
+  nickname TEXT NOT NULL COLLATE NOCASE UNIQUE
+);

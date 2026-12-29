@@ -353,7 +353,25 @@ export default function Home({ initialMode = "standard" }) {
           <h1 className="hidden text-center text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166] [[data-theme=block]_&]:text-[#273c2c] [[data-theme=strategy]_&]:text-[#473b30] [[data-theme=shure]_&]:text-[#e7eedf] min-[641px]:col-start-2 min-[641px]:block">
             A LITTLE GAME FOR YOUR BIG BRAIN
           </h1>
-          <div className="min-w-0 max-w-full justify-self-end min-[641px]:col-start-3"><Account /></div>
+          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 justify-self-end min-[641px]:col-start-3">
+            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/leaderboard/`} onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              if (finishExpiredOneShot()) { event.preventDefault(); return; }
+              if (!finished && (guesses.length > 0 || current || (mode === "one-shot" && oneShot)) &&
+                !window.confirm("Opening the leaderboard will discard your current game. Continue?")) {
+                event.preventDefault();
+                return;
+              }
+              if (finishExpiredOneShot()) event.preventDefault();
+            }} className={`flex h-[42px] items-center justify-center gap-2 rounded-full border-2 border-[#dce5d9] px-3 text-center text-[#64866d] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f4ebcf] [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#eee1cb] [[data-theme=shure]_&]:border-[#91bf6c] [[data-theme=shure]_&]:bg-[#eaf2e6] [[data-theme=shure]_&]:text-[#263329] ${FOCUS_STYLES}`}>
+              <svg aria-hidden="true" className="size-[19px] shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M7 4h10v4c0 3.3-2.2 5.5-5 5.5S7 11.3 7 8V4Z" stroke="#d78c59" />
+                <path d="M7 6H4v1.5c0 2.2 1.4 3.5 3.5 3.5M17 6h3v1.5c0 2.2-1.4 3.5-3.5 3.5M12 13.5V19m-4 2h8m-7-2h6" stroke="#64866d" />
+              </svg>
+              LEADERBOARD
+            </a>
+            <Account />
+          </div>
         </section>
 
         <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[800px]:grid min-[800px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[800px]:px-[25px] min-[1150px]:max-w-[1380px] min-[1150px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1150px]:gap-[clamp(35px,5vw,75px)] min-[1150px]:py-[12px]">
