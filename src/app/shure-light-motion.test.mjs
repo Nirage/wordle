@@ -69,24 +69,24 @@ test("the trail fade stays stable as it shrinks in either direction", () => {
   assert.equal(shureTrailFade(100, 80, -1).endX, 80);
 });
 
-function assertTenDegreeOffset(follower, original) {
+function assertFiveDegreeOffset(follower, original) {
   assert.equal(follower.direction, original.direction);
   for (const [index, point] of follower.points.entries()) {
     const from = { x: original.points[index].x - 500, y: original.points[index].y - 300 };
     const to = { x: point.x - 500, y: point.y - 300 };
     assert.ok(Math.abs(Math.hypot(from.x, from.y) - Math.hypot(to.x, to.y)) < 0.00001);
     const degrees = Math.atan2(from.x * to.y - from.y * to.x, from.x * to.x + from.y * to.y) * 180 / Math.PI;
-    assert.ok(Math.abs(degrees - 10) < 0.00001);
+    assert.ok(Math.abs(degrees - 5) < 0.00001);
   }
 }
 
-test("the white beam follows the full green trail at ten degrees with a half-second delay", () => {
+test("the black beam follows the full green trail at five degrees with a half-second delay", () => {
   for (const direction of [1, -1]) {
     const route = createShureLightRoute(direction, 0.35, () => 0.8);
     for (const seconds of [0.5, 0.7, 1.1, 1.9, 3.2]) {
       const original = shureLightFrame(route, undefined, seconds - 0.5, 1000, 600);
       const follower = shureLightFrame(route, undefined, seconds, 1000, 600, true);
-      assertTenDegreeOffset(follower, original);
+      assertFiveDegreeOffset(follower, original);
     }
   }
 });
@@ -99,7 +99,7 @@ test("the delayed beam waits initially and follows the old route across cycle ch
   for (const seconds of [0, 0.1, 0.49]) {
     const original = shureLightFrame(previous, undefined, CYCLE_SECONDS + seconds - 0.5, 1000, 600);
     const follower = shureLightFrame(next, previous, seconds, 1000, 600, true);
-    assertTenDegreeOffset(follower, original);
+    assertFiveDegreeOffset(follower, original);
   }
   const before = shureLightFrame(next, previous, 0.5 - 0.00001, 1000, 600, true);
   const after = shureLightFrame(next, previous, 0.5 + 0.00001, 1000, 600, true);

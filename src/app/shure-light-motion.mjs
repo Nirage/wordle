@@ -44,7 +44,7 @@ export function shureLightFrame(route, previousRoute, seconds, width, height, fo
   const activeRoute = followingPrevious ? previousRoute : route;
   const elapsed = followingPrevious ? CYCLE_SECONDS + delayedSeconds : Math.max(0, delayedSeconds);
   const points = shureLightTrail(activeRoute, undefined, elapsed / SWEEP_SECONDS, width, height);
-  const angle = 10 * Math.PI / 180;
+  const angle = 5 * Math.PI / 180;
   return {
     points: follower ? points.map(({ x, y }) => ({
       x: width / 2 + (x - width / 2) * Math.cos(angle) - (y - height / 2) * Math.sin(angle),

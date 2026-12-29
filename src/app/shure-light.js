@@ -4,33 +4,33 @@ import { gsap } from "gsap";
 import { useEffect, useId, useRef } from "react";
 import { createShureLightRoute, shureLightFrame, shureTrailFade, CYCLE_SECONDS } from "./shure-light-motion.mjs";
 
-function LightBeam({ beamRef, color, bright = false }) {
+function LightBeam({ beamRef, color, coreColor = "#fff", intense = false }) {
   const gradientId = useId();
   const trailGradientId = useId();
   return (
     <g ref={beamRef}>
       <defs>
         <radialGradient id={gradientId}>
-          <stop offset="0%" stopColor="#fff" />
-          <stop offset="18%" stopColor="#fff" />
+          <stop offset="0%" stopColor={coreColor} />
+          <stop offset="18%" stopColor={coreColor} />
           <stop offset="26%" stopColor={color} />
-          <stop offset="45%" stopColor={color} stopOpacity={bright ? ".65" : ".35"} />
+          <stop offset="45%" stopColor={color} stopOpacity={intense ? ".65" : ".35"} />
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={trailGradientId} gradientUnits="userSpaceOnUse" y1="0" y2="0">
           <stop offset="0%" stopColor={color} stopOpacity="0" />
-          <stop offset="20%" stopColor={color} stopOpacity={bright ? ".7" : ".45"} />
+          <stop offset="20%" stopColor={color} stopOpacity={intense ? ".7" : ".45"} />
           <stop offset="100%" stopColor={color} />
         </linearGradient>
       </defs>
-      <path fill="none" stroke={`url(#${trailGradientId})`} strokeOpacity="0" strokeWidth="72" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 ${bright ? 36 : 27}px ${color})` }} />
+      <path fill="none" stroke={`url(#${trailGradientId})`} strokeOpacity="0" strokeWidth="72" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 ${intense ? 36 : 27}px ${color})` }} />
       <circle cx="5%" cy="50%" r="105" fill={`url(#${gradientId})`} />
-      <circle cx="5%" cy="50%" r="24" fill="#fff" />
+      <circle cx="5%" cy="50%" r="24" fill={coreColor} />
     </g>
   );
 }
 
-function drawBeam(beam, { points, direction }, bright = false) {
+function drawBeam(beam, { points, direction }, intense = false) {
   let path = `M ${points[0].x} ${points[0].y}`;
   for (let index = 1; index < points.length - 1; index++) {
     const point = points[index];
@@ -44,7 +44,7 @@ function drawBeam(beam, { points, direction }, bright = false) {
   const trail = beam.querySelector("path");
   const trailGradient = beam.querySelector("linearGradient");
   trail.setAttribute("d", path);
-  trail.setAttribute("stroke-opacity", Math.min(1, fade.opacity * (bright ? 1.4 : 1)));
+  trail.setAttribute("stroke-opacity", Math.min(1, fade.opacity * (intense ? 1.4 : 1)));
   trailGradient.setAttribute("x1", points[0].x);
   trailGradient.setAttribute("x2", fade.endX);
   for (const circle of beam.querySelectorAll("circle")) {
@@ -56,7 +56,7 @@ function drawBeam(beam, { points, direction }, bright = false) {
 export default function ShureLight() {
   const canvas = useRef(null);
   const greenBeam = useRef(null);
-  const whiteBeam = useRef(null);
+  const blackBeam = useRef(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -76,7 +76,7 @@ export default function ShureLight() {
       function draw() {
         const { clientWidth: width, clientHeight: height } = canvas.current;
         drawBeam(greenBeam.current, shureLightFrame(route, previousRoute, state.time, width, height));
-        drawBeam(whiteBeam.current, shureLightFrame(route, previousRoute, state.time, width, height, true), true);
+        drawBeam(blackBeam.current, shureLightFrame(route, previousRoute, state.time, width, height, true), true);
       }
 
       draw();
@@ -111,7 +111,7 @@ export default function ShureLight() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden [[data-theme=shure]_&]:block">
       <svg ref={canvas} className="size-full">
-        <LightBeam beamRef={whiteBeam} color="#fff" bright />
+        <LightBeam beamRef={blackBeam} color="#000" coreColor="#000" intense />
         <LightBeam beamRef={greenBeam} color="#adff43" />
       </svg>
     </div>
