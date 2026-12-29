@@ -14,8 +14,10 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { app } from "../lib/firebase";
 import Dialog from "./dialog";
+import LeaderboardAvatar from "./leaderboard-avatar";
 
 const auth = getAuth(app);
+const PROFILE_URL = "https://wordle-api.niraj-a05.workers.dev/leaderboard";
 const inputStyles = "mt-1.5 w-full rounded-md border border-[#dce5d9] [[data-theme=dark]_&]:border-[#69716d] bg-white [[data-theme=dark]_&]:bg-[#414449] px-3 py-2.5 text-sm font-normal tracking-normal text-[#263d32] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-2 [[data-theme=block]_&]:border-[#987e54] [[data-theme=block]_&]:bg-[#fff8e4] [[data-theme=strategy]_&]:border-[#9c8260] [[data-theme=strategy]_&]:bg-[#fff8eb] focus:outline-2 focus:outline-[#a8bbaa]";
 const buttonStyles = "cursor-pointer rounded-md bg-[#789a7d] px-3 py-2 text-sm font-bold tracking-normal text-white motion-safe:transition-colors hover:bg-[#64866d] disabled:cursor-wait disabled:opacity-60 [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#487f35] [[data-theme=block]_&]:hover:bg-[#365f28] [[data-theme=strategy]_&]:bg-[#775332] [[data-theme=strategy]_&]:hover:bg-[#593d25] [[data-theme=shure]_&]:bg-[#adff43] [[data-theme=shure]_&]:text-[#182215] [[data-theme=shure]_&]:hover:bg-[#91df30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
 const linkStyles = "cursor-pointer text-center text-xs font-bold tracking-normal text-[#64866d] [[data-theme=dark]_&]:text-[#d3dad4] underline underline-offset-2 hover:text-[#263d32] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d2925f]";
@@ -58,7 +60,7 @@ function errorMessage(error) {
   }
 }
 
-export default function Account() {
+export default function Account({ leaderboardProfile }) {
   const accountRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -70,6 +72,13 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [profileState, setProfileState] = useState(null);
+  const ownProfileState = profileState?.uid === user?.uid ? profileState : null;
+  const profile = !user ? null : (
+    leaderboardProfile === undefined ? ownProfileState?.profile : leaderboardProfile
+  );
+  const nickname = profile?.nickname;
+  const profileError = user && leaderboardProfile === undefined ? ownProfileState?.error : "";
 
   useEffect(() => onAuthStateChanged(auth, (nextUser) => {
     setUser(nextUser);
@@ -79,6 +88,33 @@ export default function Account() {
     setError("Could not check your account. Please refresh the page.");
     setLoading(false);
   }), []);
+
+  useEffect(() => {
+    if (!user || leaderboardProfile !== undefined) return;
+    const controller = new AbortController();
+    async function loadProfile() {
+      try {
+        const token = await user.getIdToken();
+        const response = await fetch(PROFILE_URL, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Leaderboard service returned HTTP ${response.status}`);
+        const data = await response.json();
+        if (data.profile !== null && (typeof data.profile?.nickname !== "string" || !data.profile.nickname.trim())) {
+          throw new Error("Invalid leaderboard profile");
+        }
+        if (!controller.signal.aborted) setProfileState({ uid: user.uid, profile: data.profile, error: "" });
+      } catch (loadError) {
+        if (!controller.signal.aborted) {
+          console.error("Could not load account leaderboard profile:", loadError);
+          setProfileState({ uid: user.uid, profile: null, error: "Could not load your leaderboard nickname and avatar. Refresh the page to try again." });
+        }
+      }
+    }
+    loadProfile();
+    return () => controller.abort();
+  }, [user, leaderboardProfile]);
 
   function changeMode(nextMode) {
     setMode(nextMode);
@@ -153,15 +189,17 @@ export default function Account() {
 
   return (
     <details ref={accountRef} className="min-w-0 max-w-full" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className={`${accountControlStyles} list-none gap-2`}>
-        <svg aria-hidden="true" className="size-[19px] shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <summary className={`${accountControlStyles} list-none gap-2`} aria-label={nickname ? `My account: ${nickname}` : undefined}>
+        {nickname ? <LeaderboardAvatar avatar={profile.avatar} className="size-8" /> : <svg aria-hidden="true" className="size-[19px] shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="7.5" r="3.5" stroke="#d78c59" />
           <path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5" stroke="#64866d" />
-        </svg>
+        </svg>}
         <span className="flex min-w-0 flex-col items-center">
-          <span className="leading-[14px]">{loading ? "ACCOUNT" : user ? "MY ACCOUNT" : "SIGN IN"}</span>
-          {!loading && user?.email && <span className="max-w-full truncate text-[11px] leading-[14px] font-normal tracking-normal" title={user.email}>{user.email}</span>}
+          <span className="max-w-full truncate leading-[14px]" title={nickname}>{loading ? "MY ACCOUNT" : user ? nickname || "MY ACCOUNT" : "SIGN IN"}</span>
         </span>
+        {nickname && <svg aria-hidden="true" className="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>}
       </summary>
       <Dialog open={open} label="Account" closeLabel="CONTINUE WITH GAME" onClose={() => {
         accountRef.current.open = false;
@@ -197,6 +235,7 @@ export default function Account() {
           </div>
         </>}
         {error && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{error}</p>}
+        {profileError && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{profileError}</p>}
         {notice && <p className="mt-3 text-xs font-normal tracking-normal text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]" role="status">{notice}</p>}
       </Dialog>
     </details>

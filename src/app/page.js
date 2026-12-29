@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Account from "./account";
 import AnswerMeaning from "./answer-meaning";
 import { getDailyWord } from "./daily-words.mjs";
 import Footer from "./footer";
 import Icon from "./game-icon";
+import Header from "./header";
 import LeftNav from "./left-nav";
 import { getModePath, getPathMode } from "./mode-routes.mjs";
 import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
@@ -303,30 +303,16 @@ export default function Home({ initialMode = "standard" }) {
       }} />
     <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-[1800px] flex-col">
       <main>
-        <section className="grid items-center gap-3 p-2 pb-0 text-[12px] font-extrabold tracking-[1.1px] max-[380px]:tracking-[.5px] min-[641px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" id="play">
-          <h1 className="hidden text-center text-[12px] font-extrabold tracking-[1.5px] text-[#798c7b] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#5d4166] [[data-theme=block]_&]:text-[#273c2c] [[data-theme=strategy]_&]:text-[#473b30] [[data-theme=shure]_&]:text-[#e7eedf] min-[641px]:col-start-2 min-[641px]:block">
-            A LITTLE GAME FOR YOUR BIG BRAIN
-          </h1>
-          <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 justify-self-end min-[641px]:col-start-3">
-            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/leaderboard/`} onClick={(event) => {
-              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              if (finishExpiredOneShot()) { event.preventDefault(); return; }
-              if (!finished && (guesses.length > 0 || current || (mode === "one-shot" && oneShot)) &&
-                !window.confirm("Opening the leaderboard will discard your current game. Continue?")) {
-                event.preventDefault();
-                return;
-              }
-              if (finishExpiredOneShot()) event.preventDefault();
-            }} className={`flex h-[42px] items-center justify-center gap-2 rounded-full border-2 border-[#dce5d9] px-3 text-center text-[#64866d] motion-safe:transition-colors hover:bg-[#dfe8dc] [[data-theme=dark]_&]:border-[#69716d] [[data-theme=dark]_&]:bg-[#414449] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f4ebcf] [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#eee1cb] [[data-theme=shure]_&]:border-[#91bf6c] [[data-theme=shure]_&]:bg-[#eaf2e6] [[data-theme=shure]_&]:text-[#263329] ${FOCUS_STYLES}`}>
-              <svg aria-hidden="true" className="size-[19px] shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7 4h10v4c0 3.3-2.2 5.5-5 5.5S7 11.3 7 8V4Z" stroke="#d78c59" />
-                <path d="M7 6H4v1.5c0 2.2 1.4 3.5 3.5 3.5M17 6h3v1.5c0 2.2-1.4 3.5-3.5 3.5M12 13.5V19m-4 2h8m-7-2h6" stroke="#64866d" />
-              </svg>
-              LEADERBOARD
-            </a>
-            <Account />
-          </div>
-        </section>
+        <Header onLeaderboardClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (finishExpiredOneShot()) { event.preventDefault(); return; }
+          if (!finished && (guesses.length > 0 || current || (mode === "one-shot" && oneShot)) &&
+            !window.confirm("Opening the leaderboard will discard your current game. Continue?")) {
+            event.preventDefault();
+            return;
+          }
+          if (finishExpiredOneShot()) event.preventDefault();
+        }} />
 
         <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[800px]:grid min-[800px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[800px]:px-[25px] min-[1150px]:max-w-[1380px] min-[1150px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1150px]:gap-[clamp(35px,5vw,75px)] min-[1150px]:py-[12px]">
           <aside className="order-1 w-full [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f4ebcf] [[data-theme=block]_&]:p-4 [[data-theme=block]_&]:shadow-[4px_4px_0_#58482e] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#eee1cb] [[data-theme=strategy]_&]:p-4 [[data-theme=strategy]_&]:shadow-[4px_4px_0_#52483c] [[data-theme=shure]_&]:rounded-xl [[data-theme=shure]_&]:border [[data-theme=shure]_&]:border-[#697b62] [[data-theme=shure]_&]:bg-[#f0f4ed] [[data-theme=shure]_&]:p-4 min-[800px]:order-none" id="how-to-play">

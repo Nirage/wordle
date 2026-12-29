@@ -1,4 +1,4 @@
-import { AVATARS, DEFAULT_AVATAR } from "../../worker/avatars.mjs";
+import { AVATARS, DEFAULT_AVATAR } from "../../worker/avatars.js";
 
 function Face({ ink, x = 32, y = 35 }) {
   return <g stroke={ink}>

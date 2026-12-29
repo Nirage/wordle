@@ -2,14 +2,14 @@
 
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_AVATAR } from "../../../worker/avatars.js";
 import { app } from "../../lib/firebase";
-import Account from "../account";
 import Footer from "../footer";
-import LeftNav from "../left-nav";
+import Header from "../header";
 import LeaderboardAvatar, { AvatarPicker } from "../leaderboard-avatar";
+import LeftNav from "../left-nav";
 import ProgressPanel from "../progress-panel";
 import useResults from "../use-results";
-import { DEFAULT_AVATAR } from "../../../worker/avatars.mjs";
 
 const API_URL = "https://wordle-api.niraj-a05.workers.dev/leaderboard";
 const MODES = [["overall", "Overall"], ["standard", "Wordle"], ["hard", "Hard"], ["one-shot", "One Shot"]];
@@ -119,13 +119,9 @@ export default function LeaderboardPage() {
     <LeftNav />
     <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-[1800px] flex-col gap-8">
     <main className="flex flex-col gap-8">
-    <header className="flex flex-wrap items-center justify-between gap-3 p-2 text-xs font-extrabold tracking-[1px]">
-      <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/`} className={`${controlStyles} bg-white text-[#263d32] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=dark]_&]:text-[#d3dad4]`}>← BACK TO GAME</a>
-      <Account />
-    </header>
+    <Header leaderboard accountProfile={data?.profile ?? null} />
     <div className="mx-auto flex w-full max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[800px]:grid min-[800px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[800px]:px-[25px] min-[1150px]:max-w-[1380px] min-[1150px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1150px]:gap-[clamp(35px,5vw,75px)] min-[1150px]:py-[12px]">
     <aside aria-labelledby="leaderboard-heading" className="order-1 w-full min-w-0 rounded-xl border-2 border-[#e6eae1] bg-white p-4 text-[#263d32] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#303236] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:border-[#cda7d9] [[data-theme=rainbow]_&]:bg-[#fff0fb] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f8f0d7] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#f8f0e0] [[data-theme=shure]_&]:border-[#697b62] [[data-theme=shure]_&]:bg-[#f0f4ed] min-[800px]:order-none">
-      <p className="text-xs font-extrabold tracking-[2px] text-[#64866d] [[data-theme=dark]_&]:text-[#b7ddc1]">THE LITTLE WORD CLUB</p>
       <h1 id="leaderboard-heading" className="mt-2 font-[Georgia,serif] text-[29px] tracking-[-1px] [overflow-wrap:anywhere]">Leaderboard<span className="text-[#ddaa79]">.</span></h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed">All-time win rate across the club. Play at least five games to rank; ties are broken by wins. Overall combines all three modes.</p>
       <p className="mt-2 text-xs">Only synced, client-reported results are included. Scores are not verified.</p>

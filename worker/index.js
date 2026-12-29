@@ -1,4 +1,4 @@
-import { AVATARS, DEFAULT_AVATAR } from "./avatars.mjs";
+import { AVATARS, DEFAULT_AVATAR } from "./avatars.js";
 
 const FIREBASE_API_KEY = "AIzaSyCb5WIWF6e7HVKJO5d7RdN2WXYwRCzdsvM";
 const ALLOWED_ORIGINS = new Set(["https://wordle.nirage.co.uk", "http://localhost:3000"]);

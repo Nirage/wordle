@@ -1,9 +1,9 @@
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import assert from "node:assert/strict";
+import { AVATARS, DEFAULT_AVATAR } from "./avatars.js";
 import worker from "./index.js";
-import { AVATARS, DEFAULT_AVATAR } from "./avatars.mjs";
 
 function token(uid) {
   const now = Math.floor(Date.now() / 1000);

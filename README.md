@@ -35,6 +35,12 @@ The vocabulary card teaches a separate word with a simple meaning and example. I
 
 [`src/app/left-nav.js`](src/app/left-nav.js) provides the sticky game-mode rail on all game pages and the leaderboard. Pass `activeMode` and `disabled` to reflect game state, and optionally `onModeChange` to handle in-page mode switching and confirmation. Without a callback, the links navigate to the corresponding game routes.
 
+## Shared header
+
+[`src/app/header.js`](src/app/header.js) provides the themed header and account control on all game pages and the leaderboard. The default game layout includes the centered title and Leaderboard link; pass `onLeaderboardClick` to keep game-specific navigation checks in the caller. Pass `leaderboard` for the Back to game layout. Links respect the GitHub Pages base path.
+
+The account button shows the signed-in player's leaderboard nickname and avatar when a profile exists, otherwise My Account; guests see Sign in. Pass `accountProfile` when profile data is already available (including `null` for no profile) to avoid another request and reflect nickname/avatar changes immediately. Without it, the account control loads the current user's profile and cancels outdated requests when accounts change. Email and account-dialog behaviour are unchanged.
+
 ## Shared dialog
 
 [`src/app/dialog.js`](src/app/dialog.js) provides the themed, document-level popup shell. Pass `open`, an accessible `label`, `onClose`, and the popup content as `children`; `closeLabel` optionally customises the Close button text. Start closed when server rendering and open it from a client interaction. The caller manages open state and restores focus to its trigger, as the account control does.
