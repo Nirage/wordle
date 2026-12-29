@@ -121,14 +121,13 @@ export default function LeaderboardPage() {
       {user && !authError && <>
         <section className="mt-8 border-t border-[#dce5d9] pt-5 [[data-theme=dark]_&]:border-[#69716d]">
           <h2 className="font-[Georgia,serif] text-xl">{data?.profile ? "Your leaderboard profile" : "Join the leaderboard"}</h2>
-          <p className="mt-1 text-sm">Joining shares your nickname and aggregate scores with signed-in players. You can leave at any time. Choose a nickname that doesn&apos;t identify you.</p>
-          {data && <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); saveProfile(nickname); }}>
+          {data && (data.profile ? <button type="button" disabled={busy || loading} onClick={() => saveProfile(null)} className={`${controlStyles} mt-4 cursor-pointer w-full`}>Leave leaderboard</button> : <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); saveProfile(nickname); }}>
+            <p className="mt-1 text-sm">Joining shares your nickname and aggregate scores with signed-in players. You can leave at any time. Choose a nickname that doesn&apos;t identify you.</p>
             <label className="grid w-full min-w-0 gap-1 text-xs font-bold">Nickname
-              <input value={nickname} onChange={(event) => setNickname(event.target.value)} required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9 _-]{1,22}[A-Za-z0-9]" title="3–24 letters, numbers, spaces, hyphens or underscores; start and end with a letter or number." className="w-full rounded-md border border-[#a8bbaa] bg-white px-3 py-2 text-base font-normal text-[#263d32] focus:outline-2 focus:outline-[#64866d] [[data-theme=block]_&]:rounded-none" />
+              <input value={nickname} onChange={(event) => setNickname(event.target.value)} required minLength={3} maxLength={24} pattern="[A-Za-z0-9][A-Za-z0-9 _-]{1,22}[A-Za-z0-9]" title="3–24 letters, numbers, spaces, hyphens or underscores; start and end with a letter or number." className="w-full text-center rounded-md border border-[#a8bbaa] bg-white px-3 py-2 text-base font-normal text-[#263d32] focus:outline-2 focus:outline-[#64866d] [[data-theme=block]_&]:rounded-none" />
             </label>
-            <button type="submit" disabled={busy || loading} className={`${controlStyles} cursor-pointer bg-[#3d6249] text-white hover:bg-[#31513b]`}>{data.profile ? "Save nickname" : "Join leaderboard"}</button>
-            {data.profile && <button type="button" disabled={busy || loading} onClick={() => saveProfile(null)} className={`${controlStyles} cursor-pointer`}>Leave leaderboard</button>}
-          </form>}
+            <button type="submit" disabled={busy || loading} className={`${controlStyles} cursor-pointer bg-[#3d6249] text-white hover:bg-[#31513b] w-full`}>Join leaderboard</button>
+          </form>)}
         </section>
         {error && <div role="alert" className="mt-4 text-sm text-[#a1432b] [[data-theme=dark]_&]:text-[#ffc0a6]">{error} {!data && <button type="button" onClick={() => setVersion((current) => current + 1)} className="cursor-pointer font-bold underline">Try again</button>}</div>}
         {notice && <p role="status" className="mt-4 text-sm">{notice}</p>}
