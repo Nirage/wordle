@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getModePath, getPathMode } from "./mode-routes.mjs";
+import { getModePath, getPagePath, getPathMode, getPathPage } from "./mode-routes.mjs";
 
 test("mode URLs work at the domain root and under a Pages base path", () => {
   for (const basePath of ["", "/wordle"]) {
@@ -14,4 +14,16 @@ test("mode URLs work at the domain root and under a Pages base path", () => {
   assert.equal(getPathMode("/wordle-other/hard/", "/wordle"), null);
   assert.equal(getPathMode("/unknown/"), null);
   assert.throws(() => getModePath("unknown"), /Unknown game mode/);
+});
+
+test("leaderboard and game navigation resolve with root and Pages base paths", () => {
+  for (const basePath of ["", "/wordle"]) {
+    for (const page of ["standard", "hard", "one-shot", "leaderboard"]) {
+      const path = getPagePath(page, basePath);
+      assert.equal(getPathPage(path, basePath), page);
+      if (path !== "/") assert.equal(getPathPage(path.slice(0, -1), basePath), page);
+    }
+    assert.equal(getPathPage(`${basePath}/leaderboard-other/`, basePath), null);
+  }
+  assert.equal(getPathPage("/wordle-other/leaderboard/", "/wordle"), null);
 });

@@ -114,5 +114,5 @@ export default function useResults() {
     setSyncVersion((version) => version + 1);
   }, []);
 
-  return { results, addResult, storageError, syncStatus, retrySync, authReady: user !== undefined, signedIn: Boolean(user) };
+  return { results, addResult, storageError, syncStatus, retrySync, authReady: user !== undefined, signedIn: Boolean(user), user };
 }

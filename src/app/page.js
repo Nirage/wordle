@@ -6,8 +6,9 @@ import { getDailyWord } from "./daily-words.mjs";
 import Footer from "./footer";
 import Icon from "./game-icon";
 import Header from "./header";
+import LeaderboardPanel from "./leaderboard-panel";
 import LeftNav from "./left-nav";
-import { getModePath, getPathMode } from "./mode-routes.mjs";
+import { getModePath, getPagePath, getPathPage } from "./mode-routes.mjs";
 import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
 import ProgressPanel from "./progress-panel";
 import useResults from "./use-results";
@@ -42,12 +43,15 @@ function formatDuration(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export default function Home({ initialMode = "standard" }) {
+export default function Home({ initialMode = "standard", initialView = "game" }) {
   const [answer, setAnswer] = useState("");
   const [guesses, setGuesses] = useState([]);
   const [current, setCurrent] = useState("");
   const [mode, setMode] = useState(initialMode);
-  const { results, addResult, storageError, syncStatus, retrySync, authReady, signedIn } = useResults();
+  const [view, setView] = useState(initialView);
+  const [leaderboardState, setLeaderboardState] = useState(null);
+  const { results, addResult, storageError, syncStatus, retrySync, authReady, signedIn, user } = useResults();
+  const accountProfile = user && leaderboardState?.uid === user.uid ? leaderboardState.profile : null;
   const [message, setMessage] = useState("");
   const [wordStatus, setWordStatus] = useState("loading");
   const [gameNumber, setGameNumber] = useState(0);
@@ -208,6 +212,7 @@ export default function Home({ initialMode = "standard" }) {
   }, [answer, current, finished, guesses, invalidGuess, wordLists, authReady, addResult, mode, oneShot, finishOneShot]);
 
   useEffect(() => {
+    if (view !== "game") return;
     function onKeyDown(event) {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
@@ -220,7 +225,7 @@ export default function Home({ initialMode = "standard" }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleKey]);
+  }, [handleKey, view]);
 
   const startGame = useCallback((nextMode) => {
     if (!wordLists) {
@@ -287,34 +292,42 @@ export default function Home({ initialMode = "standard" }) {
 
   useEffect(() => {
     function onPopState() {
-      const nextMode = getPathMode(window.location.pathname, process.env.NEXT_PUBLIC_BASE_PATH);
-      if (nextMode && !changeMode(nextMode)) {
-        window.history.pushState(null, "", `${getModePath(mode, process.env.NEXT_PUBLIC_BASE_PATH)}${window.location.search}${window.location.hash}`);
+      const nextPage = getPathPage(window.location.pathname, process.env.NEXT_PUBLIC_BASE_PATH);
+      if (nextPage === "leaderboard") {
+        setView("leaderboard");
+      } else if (nextPage) {
+        if (changeMode(nextPage)) setView("game");
+        else window.history.pushState(null, "", `${getPagePath(view === "leaderboard" ? view : mode, process.env.NEXT_PUBLIC_BASE_PATH)}${window.location.search}${window.location.hash}`);
       }
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [changeMode, mode]);
+  }, [changeMode, mode, view]);
 
   return (
     <div className="flex min-h-screen">
-      <LeftNav activeMode={mode} disabled={!wordLists || !authReady} onModeChange={(value) => {
-        if (changeMode(value)) window.history.pushState(null, "", getModePath(value, process.env.NEXT_PUBLIC_BASE_PATH));
+      <LeftNav activeMode={view === "game" ? mode : null} disabled={!wordLists || !authReady} onModeChange={(value) => {
+        if (changeMode(value)) {
+          setView("game");
+          window.history.pushState(null, "", getModePath(value, process.env.NEXT_PUBLIC_BASE_PATH));
+        }
       }} />
     <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-[1800px] flex-col">
       <main>
-        <Header onLeaderboardClick={(event) => {
+        <Header leaderboard={view === "leaderboard"} accountProfile={accountProfile} backHref={getModePath(mode, process.env.NEXT_PUBLIC_BASE_PATH)} onBackClick={(event) => {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          if (finishExpiredOneShot()) { event.preventDefault(); return; }
-          if (!finished && (guesses.length > 0 || current || (mode === "one-shot" && oneShot)) &&
-            !window.confirm("Opening the leaderboard will discard your current game. Continue?")) {
-            event.preventDefault();
-            return;
-          }
-          if (finishExpiredOneShot()) event.preventDefault();
+          event.preventDefault();
+          setView("game");
+          window.history.pushState(null, "", getModePath(mode, process.env.NEXT_PUBLIC_BASE_PATH));
+        }} onLeaderboardClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          setView("leaderboard");
+          window.history.pushState(null, "", getPagePath("leaderboard", process.env.NEXT_PUBLIC_BASE_PATH));
         }} />
 
         <div className="mx-auto flex max-w-[790px] flex-col items-start gap-[35px] p-[4px] min-[800px]:grid min-[800px]:grid-cols-[minmax(150px,1fr)_minmax(350px,460px)] min-[800px]:px-[25px] min-[1150px]:max-w-[1380px] min-[1150px]:grid-cols-[minmax(180px,1fr)_minmax(390px,500px)_minmax(180px,1fr)] min-[1150px]:gap-[clamp(35px,5vw,75px)] min-[1150px]:py-[12px]">
+          <div className={view === "game" ? "contents" : "hidden"}>
           <aside className="order-1 w-full [[data-theme=block]_&]:border-4 [[data-theme=block]_&]:border-[#765c38] [[data-theme=block]_&]:bg-[#f4ebcf] [[data-theme=block]_&]:p-4 [[data-theme=block]_&]:shadow-[4px_4px_0_#58482e] [[data-theme=strategy]_&]:border-4 [[data-theme=strategy]_&]:border-[#79634a] [[data-theme=strategy]_&]:bg-[#eee1cb] [[data-theme=strategy]_&]:p-4 [[data-theme=strategy]_&]:shadow-[4px_4px_0_#52483c] [[data-theme=shure]_&]:rounded-xl [[data-theme=shure]_&]:border [[data-theme=shure]_&]:border-[#697b62] [[data-theme=shure]_&]:bg-[#f0f4ed] [[data-theme=shure]_&]:p-4 min-[800px]:order-none" id="how-to-play">
             <div className="rounded-lg bg-white [[data-theme=dark]_&]:bg-[#394441] [[data-theme=rainbow]_&]:bg-[#c9efda] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#e1ebc3] [[data-theme=strategy]_&]:bg-[#e3d2b4] px-[19px] py-5">
               <h2 className={SIDE_TITLE_STYLES}><span className="shrink-0 text-[#96a79a] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#70428a]"><Icon name="spark" size="1em" /></span><span>Small game<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79]">.</span><br /><em className="text-[#74917a] [[data-theme=dark]_&]:text-[#b7ddc1] [[data-theme=rainbow]_&]:text-[#70428a]">Big energy<span className="text-[1.4em] leading-[0] align-baseline text-[#ddaa79]">.</span></em></span></h2>
@@ -396,7 +409,10 @@ export default function Home({ initialMode = "standard" }) {
               </div>)}
             </div>
           </section>
-
+          </div>
+          <div className={view === "leaderboard" ? "contents" : "hidden"}>
+            <LeaderboardPanel key={user?.uid ?? "signed-out"} user={user} syncStatus={syncStatus} onProfileChange={setLeaderboardState} />
+          </div>
           <ProgressPanel results={results} storageError={storageError} syncStatus={syncStatus} retrySync={retrySync} signedIn={signedIn} />
         </div>
       </main>
