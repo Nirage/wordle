@@ -43,6 +43,26 @@ function formatDuration(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+function VocabularySkeleton() {
+  const barStyles = "rounded bg-[#c9d6c2] [[data-theme=dark]_&]:bg-[#52665d] [[data-theme=rainbow]_&]:bg-[#9bd1b7] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#adc58c] [[data-theme=strategy]_&]:bg-[#c3ad88] [[data-theme=shure]_&]:bg-[#bdd0b2]";
+  return <div className="mt-3 min-h-[176px]" role="status">
+    <span className="sr-only">Loading today&apos;s word...</span>
+    <div aria-hidden="true" className="motion-safe:animate-pulse">
+      <div className={`h-7 w-3/5 ${barStyles}`} />
+      <div className="mt-2 grid gap-2">
+        <div className={`h-4 w-full ${barStyles}`} />
+        <div className={`h-4 w-5/6 ${barStyles}`} />
+        <div className={`h-4 w-2/3 ${barStyles}`} />
+      </div>
+      <div className="mt-3 grid gap-2 opacity-70">
+        <div className={`h-4 w-full ${barStyles}`} />
+        <div className={`h-4 w-11/12 ${barStyles}`} />
+        <div className={`h-4 w-3/4 ${barStyles}`} />
+      </div>
+    </div>
+  </div>;
+}
+
 export default function Home({ initialMode = "standard", initialView = "game" }) {
   const [answer, setAnswer] = useState("");
   const [guesses, setGuesses] = useState([]);
@@ -57,7 +77,10 @@ export default function Home({ initialMode = "standard", initialView = "game" })
   const [gameNumber, setGameNumber] = useState(0);
   const [invalidGuess, setInvalidGuess] = useState(false);
   const [wordLists, setWordLists] = useState(null);
-  const [dailyWord, setDailyWord] = useState(null);
+  const [dailyWordState, setDailyWordState] = useState(null);
+  const dailyWordError = syncStatus === "auth-error" || syncStatus === "storage-error";
+  const dailyWord = authReady && syncStatus !== "syncing" && dailyWordState?.uid === (user?.uid ?? null) &&
+    dailyWordState.completedGames === results.length ? dailyWordState.word : null;
   const [oneShot, setOneShot] = useState(null);
   const [oneShotRemaining, setOneShotRemaining] = useState(ONE_SHOT_LIMIT_SECONDS);
   const [oneShotError, setOneShotError] = useState("");
@@ -65,11 +88,12 @@ export default function Home({ initialMode = "standard", initialView = "game" })
   const oneShotSettled = useRef(false);
 
   useEffect(() => {
+    if (!authReady || syncStatus === "syncing") return;
     let timer;
     function updateDailyWord() {
       clearTimeout(timer);
       const now = new Date();
-      setDailyWord(getDailyWord(now, results.length));
+      setDailyWordState({ word: getDailyWord(now, results.length), completedGames: results.length, uid: user?.uid ?? null });
       const nextDay = (Math.floor(now.getTime() / 86_400_000) + 1) * 86_400_000;
       timer = setTimeout(updateDailyWord, nextDay - now.getTime());
     }
@@ -80,7 +104,7 @@ export default function Home({ initialMode = "standard", initialView = "game" })
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", updateDailyWord);
     };
-  }, [results.length]);
+  }, [authReady, syncStatus, results.length, user?.uid]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -339,13 +363,13 @@ export default function Home({ initialMode = "standard", initialView = "game" })
               <div className="flex flex-col items-start gap-3 min-[641px]:flex-row min-[641px]:items-center"><span className={`${RULE_TILE_STYLES} ${STATE_STYLES.absent} shrink-0`}>C</span><div><strong className="block text-[14px]">Not this time</strong><p className="text-[14px] text-[#96a198] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=rainbow]_&]:text-[#40514c] [[data-theme=block]_&]:text-[#4d5b41] [[data-theme=strategy]_&]:text-[#5b4a3a]">That letter isn&apos;t in the word.</p></div></div>
             </div>
             <p className="relative mt-[22px] inline-block rounded-xl border border-[#dfe5da] bg-white px-4 py-3 font-[Georgia,serif] text-[16px] italic text-[#536e59] after:absolute after:-bottom-[7px] after:left-[22px] after:size-3 after:rotate-45 after:border-r after:border-b after:border-[#dfe5da] after:bg-white after:content-[''] [[data-theme=dark]_&]:border-[#555b58] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:after:border-[#555b58] [[data-theme=dark]_&]:after:bg-[#394441] [[data-theme=rainbow]_&]:border-[#d6c3e4] [[data-theme=rainbow]_&]:bg-[#f1e8f4] [[data-theme=rainbow]_&]:text-[#40514c] [[data-theme=rainbow]_&]:after:border-[#d6c3e4] [[data-theme=rainbow]_&]:after:bg-[#f1e8f4] min-[641px]:mt-[30px]">Psst... letters can appear more than once.</p>
-            <section aria-label="Vocabulary word" className="mt-[25px] rounded-lg bg-[#e9eee2] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=rainbow]_&]:bg-[#c9efda] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#dce9be] [[data-theme=strategy]_&]:bg-[#e3d2b4] px-[19px] py-5 min-[1001px]:mt-[50px]">
+            <section aria-label="Vocabulary word" aria-busy={!dailyWord && !dailyWordError} className="mt-[25px] rounded-lg bg-[#e9eee2] [[data-theme=dark]_&]:bg-[#394441] [[data-theme=rainbow]_&]:bg-[#c9efda] [[data-theme=block]_&]:rounded-none [[data-theme=block]_&]:bg-[#dce9be] [[data-theme=strategy]_&]:bg-[#e3d2b4] px-[19px] py-5 min-[1001px]:mt-[50px]">
               <div className="flex items-center justify-between gap-2 text-[#78947c] [[data-theme=dark]_&]:text-[#d3dad4]"><span className="text-[12px] font-extrabold tracking-[1px]">WORD TO EXPLORE</span><Icon name="spark" size={18} /></div>
-              {dailyWord ? <div aria-live="polite">
+              {dailyWord ? <div className="min-h-[176px]" aria-live="polite">
                 <h3 className="mt-3 font-[Georgia,serif] text-[23px] leading-tight text-[#3d6249] [[data-theme=dark]_&]:text-[#b7ddc1] [overflow-wrap:anywhere]">{dailyWord.word}</h3>
                 <p className="mt-2 text-[16px] leading-[1.5] text-[#536e59] [[data-theme=dark]_&]:text-[#d3dad4]">{dailyWord.meaning}</p>
                 <p className="mt-3 font-[Georgia,serif] text-[16px] leading-[1.5] italic text-[#6d8b72] [[data-theme=dark]_&]:text-[#d3dad4]">&ldquo;{dailyWord.example}&rdquo;</p>
-              </div> : <p className="mt-3 text-[16px] text-[#6d8b72] [[data-theme=dark]_&]:text-[#d3dad4]">Loading today&apos;s word...</p>}
+              </div> : dailyWordError ? <p role="alert" className="mt-3 text-[16px] text-[#6d8b72] [[data-theme=dark]_&]:text-[#d3dad4]">Could not load today&apos;s word while your game history is unavailable.</p> : <VocabularySkeleton />}
             </section>
           </aside>
 
