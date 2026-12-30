@@ -28,7 +28,7 @@ export default function LeftNav({ activeMode = null, disabled = false, onModeCha
           }
         }}
         className={`grid size-11 place-items-center rounded-md border motion-safe:transition-colors [[data-theme=block]_&]:rounded-none ${FOCUS_STYLES} ${activeMode === value ? value === "standard" ? "border-[#3d6249] bg-[#3d6249] text-white [[data-theme=shure]_&]:border-[#adff43] [[data-theme=shure]_&]:bg-[#426f1c]" : "border-[#789a7d] bg-[#789a7d] text-white [[data-theme=shure]_&]:border-[#adff43] [[data-theme=shure]_&]:bg-[#426f1c]" : "cursor-pointer border-transparent text-[#536e59] hover:border-[#a8bbaa] hover:bg-white [[data-theme=dark]_&]:text-[#d3dad4] [[data-theme=dark]_&]:hover:bg-[#414449] [[data-theme=shure]_&]:text-[#e7eedf] [[data-theme=shure]_&]:hover:bg-[#34402f]"}`}
-      ><Icon name={value} size="26" /></a>)}
+      ><Icon name={value} size="36" /></a>)}
     </nav>
   );
 }
