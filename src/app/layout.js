@@ -1,6 +1,6 @@
 import "./globals.css";
-import AuthProvider from "./auth-provider";
-import ShureLight from "./shure-light";
+import AuthProvider from "../components/auth-provider";
+import ShureLight from "../components/shure-light";
 
 export const metadata = {
   title: "Little Word Club",

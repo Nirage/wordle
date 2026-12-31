@@ -1,7 +1,7 @@
 "use client";
 
 import Icon from "./game-icon";
-import { getModePath } from "./mode-routes.mjs";
+import { getModePath } from "../app/mode-routes.mjs";
 
 const FOCUS_STYLES = "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#d2925f]";
 

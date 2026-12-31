@@ -2,7 +2,7 @@
 
 import { gsap } from "gsap";
 import { useEffect, useId, useRef } from "react";
-import { createShureLightRoute, shureLightFrame, shureTrailFade, CYCLE_SECONDS } from "./shure-light-motion.mjs";
+import { createShureLightRoute, shureLightFrame, shureTrailFade, CYCLE_SECONDS } from "../app/shure-light-motion.mjs";
 
 function LightBeam({ beamRef, color, coreColor = "#fff", intense = false }) {
   const gradientId = useId();

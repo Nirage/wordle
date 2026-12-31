@@ -3,9 +3,9 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import AnswerMeaning from "./answer-meaning";
 import Icon from "./game-icon";
-import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
+import { completeOneShot, createOneShotSession, oneShotRemaining as getOneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "../app/one-shot.mjs";
 import OneShotTimer from "./one-shot-timer";
-import { evaluateGuess, getHardModeError, getKeyStates } from "./words.mjs";
+import { evaluateGuess, getHardModeError, getKeyStates } from "../app/words.mjs";
 
 const KEYBOARD = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
 const MAX_GUESSES = 6;

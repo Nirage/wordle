@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchDefinition } from "./dictionary.mjs";
+import { fetchDefinition } from "../app/dictionary.mjs";
 
 export default function AnswerMeaning({ word }) {
   const [lookup, setLookup] = useState({ status: "loading" });

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Icon from "./game-icon";
-import { getModeRecord, matchesResultMode } from "./results-storage.mjs";
+import { getModeRecord, matchesResultMode } from "../app/results-storage.mjs";
 
 const FOCUS_STYLES = "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#d2925f]";
 const SIDE_TITLE_STYLES = "mb-[15px] flex items-start gap-2 font-[Georgia,serif] text-[28px] leading-[1.1] tracking-[-1.2px] min-[641px]:text-[31px]";

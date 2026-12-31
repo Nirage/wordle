@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { oneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "./one-shot.mjs";
+import { oneShotRemaining, ONE_SHOT_LIMIT_SECONDS } from "../app/one-shot.mjs";
 
 export default function OneShotTimer({ session, authReady, onExpire }) {
   const [remaining, setRemaining] = useState(ONE_SHOT_LIMIT_SECONDS);

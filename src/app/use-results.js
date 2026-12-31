@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAuth } from "./auth-provider";
+import { useAuth } from "../components/auth-provider";
 import { GUEST_KEY, loadResults, mergeResults } from "./results-storage.mjs";
 
 const API_URL = "https://wordle-api.niraj-a05.workers.dev/results";
