@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
-import { app } from "../lib/firebase";
+import { useAuth } from "./auth-provider";
 import { GUEST_KEY, loadResults, mergeResults } from "./results-storage.mjs";
 
 const API_URL = "https://wordle-api.niraj-a05.workers.dev/results";
 
 export default function useResults() {
+  const { user: authUser, ready, error: authError } = useAuth();
   const [results, setResults] = useState([]);
   const [user, setUser] = useState(undefined);
   const [storageError, setStorageError] = useState(false);
@@ -27,33 +27,34 @@ export default function useResults() {
     }
   }, []);
 
-  useEffect(() => onAuthStateChanged(getAuth(app), (nextUser) => {
-    activeUser.current = nextUser?.uid || null;
-    setUser(nextUser);
-    setStorageError(false);
-    setSyncStatus(nextUser ? "syncing" : "idle");
-    try {
-      const next = loadResults(localStorage, nextUser?.uid);
-      snapshot.current = next;
-      setResults(next.results);
-    } catch (error) {
-      console.error("Could not load game history:", error);
-      snapshot.current = { results: [], pending: [] };
-      setResults([]);
-      setStorageError(true);
-      activeUser.current = undefined;
-      setUser(undefined);
-      setSyncStatus("storage-error");
-    }
-  }, (error) => {
-    console.error("Could not check authentication:", error);
+  useEffect(() => {
     activeUser.current = undefined;
-    setUser(undefined);
-    setSyncStatus("auth-error");
-  }), []);
+    if (!ready || authError) return;
+    function loadHistory() {
+      activeUser.current = authUser?.uid || null;
+      setUser(authUser);
+      setStorageError(false);
+      setSyncStatus(authUser ? "syncing" : "idle");
+      try {
+        const next = loadResults(localStorage, authUser?.uid);
+        snapshot.current = next;
+        setResults(next.results);
+      } catch (error) {
+        console.error("Could not load game history:", error);
+        snapshot.current = { results: [], pending: [] };
+        setResults([]);
+        setStorageError(true);
+        activeUser.current = undefined;
+        setUser(undefined);
+        setSyncStatus("storage-error");
+      }
+    }
+    const timer = setTimeout(loadHistory, 0);
+    return () => clearTimeout(timer);
+  }, [authUser, ready, authError]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || user !== authUser || authError) return;
     const controller = new AbortController();
     const uid = user.uid;
     const stillActive = () => !controller.signal.aborted && activeUser.current === uid;
@@ -93,11 +94,11 @@ export default function useResults() {
     }
     sync();
     return () => controller.abort();
-  }, [user, syncVersion, saveSnapshot]);
+  }, [user, authUser, authError, syncVersion, saveSnapshot]);
 
   const addResult = useCallback((result) => {
     const uid = activeUser.current;
-    if (uid === undefined) return;
+    if (uid === undefined || !ready || authError || uid !== (authUser?.uid ?? null)) return;
     const next = {
       results: mergeResults(snapshot.current.results, [result]),
       pending: uid ? mergeResults(snapshot.current.pending, [result]) : [],
@@ -107,12 +108,22 @@ export default function useResults() {
       setSyncStatus("syncing");
       setSyncVersion((version) => version + 1);
     }
-  }, [saveSnapshot]);
+  }, [saveSnapshot, authUser, ready, authError]);
 
   const retrySync = useCallback(() => {
     setSyncStatus("syncing");
     setSyncVersion((version) => version + 1);
   }, []);
 
-  return { results, addResult, storageError, syncStatus, retrySync, authReady: user !== undefined, signedIn: Boolean(user), user };
+  const historyReady = ready && !authError && user !== undefined && user === authUser;
+  return {
+    results: historyReady ? results : [],
+    addResult,
+    storageError,
+    syncStatus: authError ? "auth-error" : syncStatus === "storage-error" ? syncStatus : user !== authUser ? (authUser ? "syncing" : "idle") : syncStatus,
+    retrySync,
+    authReady: historyReady,
+    signedIn: Boolean(authUser),
+    user: historyReady ? authUser : undefined,
+  };
 }

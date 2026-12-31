@@ -5,7 +5,6 @@ import {
   getAuth,
   GoogleAuthProvider,
   linkWithPopup,
-  onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -13,6 +12,7 @@ import {
 } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
 import { app } from "../lib/firebase";
+import { useAuth } from "./auth-provider";
 import Dialog from "./dialog";
 import LeaderboardAvatar from "./leaderboard-avatar";
 
@@ -63,9 +63,10 @@ function errorMessage(error) {
 export default function Account({ leaderboardProfile }) {
   const accountRef = useRef(null);
   const [open, setOpen] = useState(false);
-  const [user, setUser] = useState(null);
-  const [googleLinked, setGoogleLinked] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const { user, ready, error: authError } = useAuth();
+  const loading = !ready;
+  const [linkedUid, setLinkedUid] = useState(null);
+  const googleLinked = Boolean(user && (linkedUid === user.uid || user.providerData.some((provider) => provider.providerId === "google.com")));
   const [mode, setMode] = useState("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -79,15 +80,6 @@ export default function Account({ leaderboardProfile }) {
   );
   const nickname = profile?.nickname;
   const profileError = user && leaderboardProfile === undefined ? ownProfileState?.error : "";
-
-  useEffect(() => onAuthStateChanged(auth, (nextUser) => {
-    setUser(nextUser);
-    setGoogleLinked(Boolean(nextUser?.providerData.some((provider) => provider.providerId === "google.com")));
-    setLoading(false);
-  }, () => {
-    setError("Could not check your account. Please refresh the page.");
-    setLoading(false);
-  }), []);
 
   useEffect(() => {
     if (!user || leaderboardProfile !== undefined) return;
@@ -157,7 +149,7 @@ export default function Account({ leaderboardProfile }) {
     try {
       if (user) {
         await linkWithPopup(user, new GoogleAuthProvider());
-        setGoogleLinked(true);
+        setLinkedUid(user.uid);
         setNotice("Google is linked to your account. Your game history stays the same.");
       } else {
         await signInWithPopup(auth, new GoogleAuthProvider());
@@ -177,6 +169,7 @@ export default function Account({ leaderboardProfile }) {
     setNotice("");
     try {
       await signOut(auth);
+      setLinkedUid(null);
       setEmail("");
       setPassword("");
       setMode("signin");
@@ -235,6 +228,7 @@ export default function Account({ leaderboardProfile }) {
           </div>
         </>}
         {error && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{error}</p>}
+        {authError && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{authError}</p>}
         {profileError && <p className="mt-3 text-xs font-normal tracking-normal text-[#9b5535] [[data-theme=dark]_&]:text-[#ffc0a6]" role="alert">{profileError}</p>}
         {notice && <p className="mt-3 text-xs font-normal tracking-normal text-[#57765e] [[data-theme=dark]_&]:text-[#b7ddc1]" role="status">{notice}</p>}
       </Dialog>

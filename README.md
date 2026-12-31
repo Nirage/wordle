@@ -33,6 +33,12 @@ Choose from 18 original illustrated player badges inspired by White, Dark, Rainb
 
 Authentication uses Firebase; email verification is not currently required for password accounts. In Firebase Authentication, enable the Email/Password and Google providers, configure the Google provider's support email, and add the site's domain to the authorised domains. Configure authorised domains for email action links too. Firebase Analytics is not enabled by the app. If sync fails, the app retains pending results locally and offers a retry; do not clear browser data until they are synced.
 
+[`src/app/auth-provider.js`](src/app/auth-provider.js) owns one Firebase authentication listener in the root layout. The account control and results hook consume the same user/loading/error state. Result hydration and cloud requests remain account-scoped; previous users' history is hidden immediately when authentication changes.
+
+[`src/app/game-board.js`](src/app/game-board.js) owns guesses, keyboard input, validation, and game sessions, keeping typing updates out of the surrounding header, vocabulary, progress, and leaderboard panels. Its ref exposes only `changeMode` so shared navigation can retain unfinished-game checks without moving hot state back into `Home`. [`src/app/one-shot-timer.js`](src/app/one-shot-timer.js) owns countdown ticks and reports expiry to the board, so each tick updates only the timer. The board stays mounted when rankings are shown, and the timer continues to run.
+
+SWR is not currently needed: the mounted leaderboard already reuses its response across view changes, while results use a persistent pending-sync queue. A future query cache should use account-scoped keys and preserve that queue rather than replacing it.
+
 The vocabulary card teaches a separate word with a simple meaning and example. Its curated list contains 1,000 words and advances at midnight UTC and after each completed game, win or loss. The selection uses the number of games saved in this browser, so it persists on reload and may differ between players. It wraps after 1,000 advances and is not the answer to the five-letter game. At three completed games every day, the rotation takes about 250 days because it also advances once per day.
 
 ## Shared navigation
